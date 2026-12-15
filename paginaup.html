@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TonoList — Repertorio por Congregación</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #52525b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- PANTALLA DE LOGIN / REGISTRO -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-zinc-900 via-zinc-950 to-black">
+    <div class="w-full max-w-md bg-zinc-900/90 border border-zinc-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">TonoList</h1>
+        <p class="text-sm text-zinc-400 mt-1">Repertorio y tonalidades por congregación</p>
+      </div>
+
+      <!-- Pestañas Login / Registro -->
+      <div class="grid grid-cols-2 gap-1 p-1 bg-zinc-950 rounded-xl border border-zinc-800 mb-5">
+        <button id="tab-login" type="button" class="py-2 text-sm font-semibold rounded-lg bg-zinc-800 text-white transition">
+          Iniciar sesión
+        </button>
+        <button id="tab-register" type="button" class="py-2 text-sm font-semibold rounded-lg text-zinc-400 hover:text-white transition">
+          Crear cuenta
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form id="auth-form" class="space-y-4">
+        <div id="name-field-container" class="hidden">
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Tu nombre de cantante</label>
+          <input id="auth-name" type="text" placeholder="Ej. Dainer, Eliecer..."
+            class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Correo electrónico</label>
+          <input id="auth-email" type="email" required placeholder="cantante@ejemplo.com"
+            class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Contraseña</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+            class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition" />
+        </div>
+
+        <p id="auth-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-2.5"></p>
+
+        <button id="auth-submit-btn" type="submit"
+          class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm rounded-xl transition shadow-lg shadow-amber-500/10">
+          Entrar al repertorio
+        </button>
+      </form>
+
+      <div class="relative my-5">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-zinc-800"></div></div>
+        <div class="relative flex justify-center text-xs"><span class="px-2 bg-zinc-900 text-zinc-500">o continúa con</span></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-google" type="button"
+          class="w-full py-2.5 px-4 bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-sm rounded-xl border border-zinc-700 flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+          </svg>
+          Continuar con Google
+        </button>
+
+        <button id="btn-guest" type="button"
+          class="w-full py-2 px-4 bg-transparent hover:bg-zinc-800/50 text-zinc-400 hover:text-zinc-200 font-medium text-xs rounded-xl border border-zinc-800 transition">
+          Acceso rápido como invitado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA ELEGIR CONGREGACIÓN + PIN -->
+  <div id="cong-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-white">Selecciona tu congregación</h2>
+          <p class="text-xs text-zinc-400 mt-1">Al entrar se guardará tu elección para próximas sesiones.</p>
+        </div>
+        <span id="admin-badge" class="hidden px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-full shrink-0">
+          Admin
+        </span>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-zinc-400 mb-1.5">Congregación</label>
+        <div class="flex gap-2">
+          <select id="cong-select"
+            class="flex-1 px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="">Cargando congregaciones...</option>
+          </select>
+
+          <button id="btn-delete-cong" type="button" title="Eliminar congregación seleccionada"
+            class="hidden px-3 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/25 rounded-xl text-xs font-semibold transition shrink-0">
+            Borrar
+          </button>
+        </div>
+      </div>
+
+      <!-- Campo PIN si la congregación seleccionada tiene PIN -->
+      <div id="pin-field-box" class="hidden">
+        <label class="block text-xs font-medium text-zinc-400 mb-1.5">PIN de acceso de esta congregación</label>
+        <input id="input-cong-pin" type="password" inputmode="numeric" maxlength="10" placeholder="Ingresa el PIN"
+          class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm font-mono tracking-widest text-white placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+      </div>
+
+      <button id="btn-confirm-cong" type="button"
+        class="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm rounded-xl transition shadow-lg shadow-amber-500/10">
+        Entrar a esta congregación
+      </button>
+
+      <!-- Panel exclusivo de administrador para crear congregación con PIN -->
+      <div id="admin-cong-panel" class="hidden border-t border-zinc-800 pt-4">
+        <p class="text-xs font-semibold text-zinc-300 mb-2">Agregar nueva congregación (Admin)</p>
+        <form id="new-cong-form" class="space-y-2.5">
+          <div class="flex gap-2">
+            <input id="input-new-cong" type="text" required placeholder="Ej. Tame, Botalón..."
+              class="flex-1 px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+            <input id="input-new-cong-pin" type="text" inputmode="numeric" maxlength="10" placeholder="PIN (opcional)"
+              class="w-32 px-3 py-2 bg-zinc-950 border border-zinc-800 rounded-xl text-sm font-mono text-amber-300 placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          </div>
+          <button type="submit"
+            class="w-full py-2 bg-zinc-800 hover:bg-zinc-700 text-amber-400 font-semibold text-xs rounded-xl border border-zinc-700 transition">
+            + Crear congregación
+          </button>
+        </form>
+      </div>
+
+      <p id="cong-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-2.5"></p>
+    </div>
+  </div>
+
+  <!-- APLICACIÓN PRINCIPAL -->
+  <div id="app-screen" class="hidden flex-1 flex flex-col">
+    <!-- Barra superior -->
+    <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-bold text-base sm:text-lg leading-tight text-white">TonoList</h1>
+              <button id="btn-change-cong" type="button"
+                class="px-2.5 py-0.5 text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 rounded-lg truncate max-w-[180px] sm:max-w-[240px] transition"
+                title="Cambiar de congregación">
+                <span id="active-cong-label">Sin congregación</span> ▾
+              </button>
+            </div>
+            <p id="sync-status" class="text-[11px] text-emerald-400 flex items-center gap-1 mt-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> En vivo en la nube
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="text-right hidden sm:block">
+            <p id="user-display-name" class="text-xs font-semibold text-zinc-200">Cantante</p>
+            <p id="user-display-email" class="text-[11px] text-zinc-500"></p>
+          </div>
+          <button id="btn-logout" title="Cerrar sesión"
+            class="px-3 py-1.5 text-xs font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-lg transition">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
+
+      <!-- Buscador + Botón Agregar -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="search-input" type="text" placeholder="Buscar canción o cantante (ej. La Bikina, Carlos)..."
+            class="w-full pl-11 pr-9 py-3 bg-zinc-900 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 transition" />
+          <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 text-xs font-bold">
+            ✕
+          </button>
+        </div>
+
+        <button id="btn-open-modal"
+          class="px-5 py-3 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/10 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Agregar canción / tono
+        </button>
+      </div>
+
+      <!-- Filtros rápidos -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5">
+          <button id="filter-all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-white transition">
+            Todas las canciones
+          </button>
+          <button id="filter-mine" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-900 transition">
+            Solo mis tonos
+          </button>
+        </div>
+        <span id="song-counter" class="text-xs text-zinc-500">0 canciones</span>
+      </div>
+
+      <!-- Lista de canciones agrupadas -->
+      <div id="songs-container" class="space-y-4"></div>
+
+      <!-- Estado vacío -->
+      <div id="empty-state" class="hidden text-center py-14 px-4 bg-zinc-900/40 border border-dashed border-zinc-800 rounded-2xl">
+        <p class="text-zinc-300 font-semibold text-base">No hay canciones registradas en esta congregación</p>
+        <p class="text-zinc-500 text-xs mt-1 max-w-sm mx-auto">Agrega una canción con su tono para que aparezca únicamente en esta congregación.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL PARA AGREGAR / EDITAR TONO -->
+  <div id="song-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="modal-title" class="text-lg font-bold text-white">Registrar tono de canción</h2>
+          <p id="modal-cong-subtitle" class="text-xs text-amber-400 mt-0.5"></p>
+        </div>
+        <button id="btn-close-modal" type="button" class="text-zinc-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <form id="song-form" class="space-y-4">
+        <input type="hidden" id="edit-doc-id" />
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Nombre de la canción *</label>
+          <input id="input-song" type="text" required placeholder="Ej. Yo quiero más de ti"
+            class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Tono (Key) *</label>
+            <input id="input-key" type="text" required placeholder="Ej. G (Sol) mayor"
+              class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm font-mono font-bold text-amber-400 placeholder-zinc-600 focus:outline-none focus:border-amber-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1">Cantante *</label>
+            <input id="input-singer" type="text" required placeholder="Nombre"
+              class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- Botones rápidos de tonos comunes -->
+        <div>
+          <span class="block text-[11px] text-zinc-500 mb-1.5">Atajos rápidos de tono:</span>
+          <div class="flex flex-wrap gap-1.5" id="quick-keys">
+            <button type="button" data-key="C (Do)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Do (C)</button>
+            <button type="button" data-key="D (Re)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Re (D)</button>
+            <button type="button" data-key="E (Mi)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Mi (E)</button>
+            <button type="button" data-key="F (Fa)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Fa (F)</button>
+            <button type="button" data-key="G (Sol)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Sol (G)</button>
+            <button type="button" data-key="A (La)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">La (A)</button>
+            <button type="button" data-key="B (Si)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Si (B)</button>
+            <button type="button" data-key="Am (La menor)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Lam</button>
+            <button type="button" data-key="Em (Mi menor)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Mim</button>
+            <button type="button" data-key="Dm (Re menor)" class="px-2 py-1 text-xs font-mono bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 rounded text-zinc-300">Rem</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1">Notas opcionales (Capo, arreglos, etc.)</label>
+          <input id="input-notes" type="text" placeholder="Ej. Lenta y suave con cortes en el inicio del coro..."
+            class="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500" />
+        </div>
+
+        <p id="song-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-2.5"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal"
+            class="px-4 py-2 text-xs font-semibold text-zinc-400 hover:text-white rounded-xl transition">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-save-song"
+            class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs rounded-xl transition">
+            Guardar tono
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LÓGICA DE FIREBASE Y APLICACIÓN -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      where,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXonsaftG2xbUJnWn50iZ1X04aEe_LioY",
+      authDomain: "tonolist-99ef9.firebaseapp.com",
+      projectId: "tonolist-99ef9",
+      storageBucket: "tonolist-99ef9.firebasestorage.app",
+      messagingSenderId: "823790702885",
+      appId: "1:823790702885:web:2738f03759e0b3e16dcacc"
+    };
+
+    const ADMIN_EMAILS = ["dainerade@gmail.com"];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const songsCollection = collection(db, "canciones");
+    const congregationsCollection = collection(db, "congregaciones");
+
+    // Estado global
+    let currentUser = null;
+    let congregationsList = [];
+    let activeCongregation = null;
+    let allEntries = [];
+    let filterMode = "all";
+    let isRegisterMode = false;
+    let unsubscribeCongregations = null;
+    let unsubscribeSongs = null;
+
+    function esUsuarioAdmin(user) {
+      if (!user || !user.email) return false;
+      return ADMIN_EMAILS.includes(user.email.toLowerCase().trim());
+    }
+
+    function normalizarTexto(str = "") {
+      return str
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str = "") {
+      return str
+        .toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getCurrentSingerName() {
+      if (!currentUser) return "";
+      return currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : "Cantante Invitado");
+    }
+
+    function getSavedCongId(uid) {
+      return localStorage.getItem(`tonolist_cong_${uid}`) || "";
+    }
+
+    function saveCongId(uid, congId) {
+      localStorage.setItem(`tonolist_cong_${uid}`, congId);
+    }
+
+    function clearSavedCongId(uid) {
+      localStorage.removeItem(`tonolist_cong_${uid}`);
+    }
+
+    function isPinUnlocked(uid, cong) {
+      if (!cong || !cong.pin) return true;
+      if (esUsuarioAdmin(currentUser)) return true;
+      return localStorage.getItem(`tonolist_pin_${uid}_${cong.id}`) === cong.pin;
+    }
+
+    function markPinUnlocked(uid, cong) {
+      if (!cong || !cong.pin) return;
+      localStorage.setItem(`tonolist_pin_${uid}_${cong.id}`, cong.pin);
+    }
+
+    // Referencias DOM - Auth
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const nameFieldContainer = document.getElementById("name-field-container");
+    const authForm = document.getElementById("auth-form");
+    const authName = document.getElementById("auth-name");
+    const authEmail = document.getElementById("auth-email");
+    const authPassword = document.getElementById("auth-password");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const authError = document.getElementById("auth-error");
+    const btnGoogle = document.getElementById("btn-google");
+    const btnGuest = document.getElementById("btn-guest");
+    const btnLogout = document.getElementById("btn-logout");
+
+    // Referencias DOM - Congregación
+    const congModal = document.getElementById("cong-modal");
+    const adminBadge = document.getElementById("admin-badge");
+    const congSelect = document.getElementById("cong-select");
+    const btnDeleteCong = document.getElementById("btn-delete-cong");
+    const pinFieldBox = document.getElementById("pin-field-box");
+    const inputCongPin = document.getElementById("input-cong-pin");
+    const btnConfirmCong = document.getElementById("btn-confirm-cong");
+    const adminCongPanel = document.getElementById("admin-cong-panel");
+    const newCongForm = document.getElementById("new-cong-form");
+    const inputNewCong = document.getElementById("input-new-cong");
+    const inputNewCongPin = document.getElementById("input-new-cong-pin");
+    const congError = document.getElementById("cong-error");
+    const btnChangeCong = document.getElementById("btn-change-cong");
+    const activeCongLabel = document.getElementById("active-cong-label");
+    const modalCongSubtitle = document.getElementById("modal-cong-subtitle");
+
+    // Referencias DOM - App
+    const userDisplayName = document.getElementById("user-display-name");
+    const userDisplayEmail = document.getElementById("user-display-email");
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("clear-search");
+    const filterAllBtn = document.getElementById("filter-all");
+    const filterMineBtn = document.getElementById("filter-mine");
+    const songCounter = document.getElementById("song-counter");
+    const songsContainer = document.getElementById("songs-container");
+    const emptyState = document.getElementById("empty-state");
+
+    // Referencias DOM - Modal Canción
+    const songModal = document.getElementById("song-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const btnOpenModal = document.getElementById("btn-open-modal");
+    const btnCloseModal = document.getElementById("btn-close-modal");
+    const btnCancelModal = document.getElementById("btn-cancel-modal");
+    const songForm = document.getElementById("song-form");
+    const editDocId = document.getElementById("edit-doc-id");
+    const inputSong = document.getElementById("input-song");
+    const inputKey = document.getElementById("input-key");
+    const inputSinger = document.getElementById("input-singer");
+    const inputNotes = document.getElementById("input-notes");
+    const songError = document.getElementById("song-error");
+
+    // --- Auth tabs ---
+    tabLogin.addEventListener("click", () => {
+      isRegisterMode = false;
+      tabLogin.className = "py-2 text-sm font-semibold rounded-lg bg-zinc-800 text-white transition";
+      tabRegister.className = "py-2 text-sm font-semibold rounded-lg text-zinc-400 hover:text-white transition";
+      nameFieldContainer.classList.add("hidden");
+      authSubmitBtn.textContent = "Entrar al repertorio";
+      authError.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      isRegisterMode = true;
+      tabRegister.className = "py-2 text-sm font-semibold rounded-lg bg-zinc-800 text-white transition";
+      tabLogin.className = "py-2 text-sm font-semibold rounded-lg text-zinc-400 hover:text-white transition";
+      nameFieldContainer.classList.remove("hidden");
+      authSubmitBtn.textContent = "Crear cuenta y entrar";
+      authError.classList.add("hidden");
+    });
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.add("hidden");
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      const name = authName.value.trim();
+
+      try {
+        if (isRegisterMode) {
+          if (!name) return showAuthError("Por favor escribe tu nombre de cantante.");
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          userDisplayName.textContent = name;
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
+          showAuthError("Correo o contraseña incorrectos.");
+        } else if (err.code === "auth/email-already-in-use") {
+          showAuthError("Ese correo ya está registrado. Inicia sesión.");
+        } else {
+          showAuthError("Error al iniciar sesión: " + err.message);
+        }
+      }
+    });
+
+    btnGoogle.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        showAuthError("No se pudo iniciar con Google. Verifica el proveedor en Firebase.");
+      }
+    });
+
+    btnGuest.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        await signInAnonymously(auth);
+      } catch (err) {
+        showAuthError("Activa el acceso 'Anónimo' en Authentication de Firebase.");
+      }
+    });
+
+    btnLogout.addEventListener("click", () => {
+      activeCongregation = null;
+      allEntries = [];
+      signOut(auth);
+    });
+
+    // --- Observador de sesión: se queda en su congregación guardada si ya eligió ---
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        authScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
+        const esAdminActual = esUsuarioAdmin(user);
+        userDisplayName.textContent = getCurrentSingerName();
+        userDisplayEmail.textContent = user.email || "Modo invitado";
+
+        adminBadge.classList.toggle("hidden", !esAdminActual);
+        adminCongPanel.classList.toggle("hidden", !esAdminActual);
+        btnDeleteCong.classList.toggle("hidden", !esAdminActual);
+
+        activeCongregation = null;
+        activeCongLabel.textContent = "Cargando...";
+        congError.classList.add("hidden");
+
+        iniciarEscuchaCongregaciones();
+      } else {
+        authScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        congModal.classList.add("hidden");
+        if (unsubscribeCongregations) unsubscribeCongregations();
+        if (unsubscribeSongs) unsubscribeSongs();
+      }
+    });
+
+    // --- Escuchar congregaciones en vivo ---
+    function iniciarEscuchaCongregaciones() {
+      const q = query(congregationsCollection, orderBy("nombre", "asc"));
+      if (unsubscribeCongregations) unsubscribeCongregations();
+
+      unsubscribeCongregations = onSnapshot(q, (snapshot) => {
+        congregationsList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const savedId = getSavedCongId(currentUser.uid);
+        const savedCong = congregationsList.find(c => c.id === savedId);
+
+        if (!activeCongregation && savedCong && isPinUnlocked(currentUser.uid, savedCong)) {
+          activarCongregacion(savedCong, false);
+          return;
+        }
+
+        renderCongregationSelect(activeCongregation ? activeCongregation.id : savedId);
+        if (!activeCongregation) {
+          activeCongLabel.textContent = "Selecciona congregación";
+          congModal.classList.remove("hidden");
+        }
+      }, (err) => {
+        congError.textContent = "Error cargando congregaciones: " + err.message;
+        congError.classList.remove("hidden");
+      });
+    }
+
+    function actualizarVisibilidadPinEnModal() {
+      const chosen = congregationsList.find(c => c.id === congSelect.value);
+      const necesitaPin = Boolean(chosen && chosen.pin && !esUsuarioAdmin(currentUser));
+      pinFieldBox.classList.toggle("hidden", !necesitaPin);
+      if (!necesitaPin) {
+        inputCongPin.value = "";
+      }
+    }
+
+    function renderCongregationSelect(selectedId = "") {
+      if (congregationsList.length === 0) {
+        congSelect.innerHTML = `<option value="">No hay congregaciones aún</option>`;
+        pinFieldBox.classList.add("hidden");
+        return;
+      }
+
+      congSelect.innerHTML = congregationsList.map(c => {
+        const lockText = c.pin ? " 🔒" : "";
+        return `<option value="${escapeHtml(c.id)}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.nombre)}${lockText}</option>`;
+      }).join("");
+
+      actualizarVisibilidadPinEnModal();
+    }
+
+    congSelect.addEventListener("change", () => {
+      congError.classList.add("hidden");
+      actualizarVisibilidadPinEnModal();
+    });
+
+    function activarCongregacion(cong, persist = true) {
+      if (!cong) return;
+      activeCongregation = cong;
+      if (persist) {
+        saveCongId(currentUser.uid, cong.id);
+      }
+      activeCongLabel.textContent = cong.nombre;
+      modalCongSubtitle.textContent = `Congregación: ${cong.nombre}`;
+      inputCongPin.value = "";
+      congModal.classList.add("hidden");
+      iniciarEscuchaCancionesDeCongregacion(cong.id);
+    }
+
+    btnConfirmCong.addEventListener("click", () => {
+      congError.classList.add("hidden");
+      const chosenId = congSelect.value;
+      const chosen = congregationsList.find(c => c.id === chosenId);
+
+      if (!chosen) {
+        congError.textContent = "Selecciona una congregación de la lista para entrar.";
+        congError.classList.remove("hidden");
+        return;
+      }
+
+      if (chosen.pin && !esUsuarioAdmin(currentUser)) {
+        const enteredPin = inputCongPin.value.trim();
+        if (enteredPin !== String(chosen.pin).trim()) {
+          congError.textContent = "PIN incorrecto para esta congregación.";
+          congError.classList.remove("hidden");
+          inputCongPin.focus();
+          return;
+        }
+        markPinUnlocked(currentUser.uid, chosen);
+      }
+
+      activarCongregacion(chosen, true);
+    });
+
+    newCongForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      congError.classList.add("hidden");
+
+      if (!currentUser || !esUsuarioAdmin(currentUser)) {
+        congError.textContent = "Solo el administrador puede crear congregaciones.";
+        congError.classList.remove("hidden");
+        return;
+      }
+
+      const nombre = inputNewCong.value.trim();
+      const pin = inputNewCongPin.value.trim();
+      if (!nombre) return;
+
+      const yaExiste = congregationsList.some(
+        c => normalizarTexto(c.nombre) === normalizarTexto(nombre)
+      );
+      if (yaExiste) {
+        congError.textContent = "Esa congregación ya existe en la lista.";
+        congError.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const docRef = await addDoc(congregationsCollection, {
+          nombre,
+          nombreNormalizado: normalizarTexto(nombre),
+          pin,
+          creadoPor: currentUser.uid,
+          creadoEn: serverTimestamp()
+        });
+        inputNewCong.value = "";
+        inputNewCongPin.value = "";
+        activarCongregacion({ id: docRef.id, nombre, pin }, true);
+      } catch (err) {
+        congError.textContent = "No se pudo crear la congregación: " + err.message;
+        congError.classList.remove("hidden");
+      }
+    });
+
+    btnDeleteCong.addEventListener("click", async () => {
+      congError.classList.add("hidden");
+      if (!currentUser || !esUsuarioAdmin(currentUser)) return;
+
+      const chosenId = congSelect.value;
+      const chosen = congregationsList.find(c => c.id === chosenId);
+      if (!chosen) return;
+
+      if (!confirm(`¿Eliminar la congregación "${chosen.nombre}"?`)) return;
+
+      try {
+        await deleteDoc(doc(db, "congregaciones", chosen.id));
+        if (getSavedCongId(currentUser.uid) === chosen.id) {
+          clearSavedCongId(currentUser.uid);
+        }
+        if (activeCongregation && activeCongregation.id === chosen.id) {
+          activeCongregation = null;
+          activeCongLabel.textContent = "Selecciona congregación";
+          allEntries = [];
+          renderSongs();
+          if (unsubscribeSongs) unsubscribeSongs();
+        }
+      } catch (err) {
+        congError.textContent = "No se pudo eliminar: " + err.message;
+        congError.classList.remove("hidden");
+      }
+    });
+
+    btnChangeCong.addEventListener("click", () => {
+      renderCongregationSelect(activeCongregation ? activeCongregation.id : "");
+      congError.classList.add("hidden");
+      congModal.classList.remove("hidden");
+    });
+
+    // --- Escuchar canciones SOLO de la congregación activa ---
+    function iniciarEscuchaCancionesDeCongregacion(congId) {
+      if (unsubscribeSongs) unsubscribeSongs();
+      allEntries = [];
+      renderSongs();
+
+      const q = query(songsCollection, where("congregacionId", "==", congId));
+
+      unsubscribeSongs = onSnapshot(q, (snapshot) => {
+        allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderSongs();
+      }, (err) => {
+        console.error("Error leyendo canciones de la congregación:", err);
+      });
+    }
+
+    // --- Búsqueda y filtros ---
+    searchInput.addEventListener("input", () => {
+      clearSearchBtn.classList.toggle("hidden", searchInput.value.trim() === "");
+      renderSongs();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderSongs();
+      searchInput.focus();
+    });
+
+    filterAllBtn.addEventListener("click", () => {
+      filterMode = "all";
+      filterAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-white transition";
+      filterMineBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-900 transition";
+      renderSongs();
+    });
+
+    filterMineBtn.addEventListener("click", () => {
+      filterMode = "mine";
+      filterMineBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 text-white transition";
+      filterAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white hover:bg-zinc-900 transition";
+      renderSongs();
+    });
+
+    // --- Modal de canción ---
+    function openSongModal(entry = null, prefillSongName = "") {
+      if (!activeCongregation) {
+        congModal.classList.remove("hidden");
+        return;
+      }
+
+      songError.classList.add("hidden");
+      modalCongSubtitle.textContent = `Congregación: ${activeCongregation.nombre}`;
+
+      if (entry) {
+        modalTitle.textContent = "Editar tono de canción";
+        editDocId.value = entry.id;
+        inputSong.value = entry.cancion || "";
+        inputKey.value = entry.tono || "";
+        inputSinger.value = entry.cantante || "";
+        inputNotes.value = entry.notas || "";
+      } else {
+        modalTitle.textContent = "Registrar tono de canción";
+        editDocId.value = "";
+        songForm.reset();
+        if (prefillSongName) inputSong.value = prefillSongName;
+        inputSinger.value = getCurrentSingerName();
+      }
+
+      songModal.classList.remove("hidden");
+      setTimeout(() => (prefillSongName ? inputKey.focus() : inputSong.focus()), 50);
+    }
+
+    function closeSongModal() {
+      songModal.classList.add("hidden");
+      songForm.reset();
+      editDocId.value = "";
+    }
+
+    btnOpenModal.addEventListener("click", () => openSongModal(null));
+    btnCloseModal.addEventListener("click", closeSongModal);
+    btnCancelModal.addEventListener("click", closeSongModal);
+
+    document.querySelectorAll("#quick-keys button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        inputKey.value = btn.dataset.key;
+        inputKey.focus();
+      });
+    });
+
+    songForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      songError.classList.add("hidden");
+
+      if (!currentUser || !activeCongregation) {
+        songError.textContent = "Selecciona una congregación primero.";
+        songError.classList.remove("hidden");
+        return;
+      }
+
+      const cancion = inputSong.value.trim();
+      const tono = inputKey.value.trim();
+      const cantante = inputSinger.value.trim();
+      const notas = inputNotes.value.trim();
+
+      if (!cancion || !tono || !cantante) {
+        songError.textContent = "Completa canción, tono y cantante.";
+        songError.classList.remove("hidden");
+        return;
+      }
+
+      const payload = {
+        cancion,
+        cancionNormalizada: normalizarTexto(cancion),
+        tono,
+        cantante,
+        cantanteNormalizado: normalizarTexto(cantante),
+        notas,
+        congregacionId: activeCongregation.id,
+        congregacionNombre: activeCongregation.nombre,
+        actualizadoEn: serverTimestamp()
+      };
+
+      try {
+        if (editDocId.value) {
+          await updateDoc(doc(db, "canciones", editDocId.value), payload);
+        } else {
+          await addDoc(songsCollection, {
+            ...payload,
+            creadoPor: currentUser.uid,
+            creadoEn: serverTimestamp()
+          });
+        }
+        closeSongModal();
+      } catch (err) {
+        songError.textContent = "No se pudo guardar: " + err.message;
+        songError.classList.remove("hidden");
+      }
+    });
+
+    // --- Renderizado agrupado por canción ---
+    function renderSongs() {
+      const term = normalizarTexto(searchInput.value);
+
+      const filtered = allEntries.filter(item => {
+        if (filterMode === "mine") {
+          const isOwnerUid = currentUser && item.creadoPor === currentUser.uid;
+          const isSameSinger = normalizarTexto(item.cantante) === normalizarTexto(getCurrentSingerName());
+          if (!isOwnerUid && !isSameSinger) return false;
+        }
+
+        if (!term) return true;
+        return (
+          normalizarTexto(item.cancion).includes(term) ||
+          normalizarTexto(item.cantante).includes(term) ||
+          normalizarTexto(item.tono).includes(term) ||
+          normalizarTexto(item.notas).includes(term)
+        );
+      });
+
+      const groupsMap = new Map();
+      filtered.forEach(item => {
+        const key = normalizarTexto(item.cancion) || "sin-titulo";
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, {
+            titulo: item.cancion,
+            items: []
+          });
+        }
+        groupsMap.get(key).items.push(item);
+      });
+
+      const groups = Array.from(groupsMap.values()).sort((a, b) =>
+        a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" })
+      );
+
+      songCounter.textContent = `${groups.length} ${groups.length === 1 ? "canción" : "canciones"}`;
+
+      if (groups.length === 0) {
+        songsContainer.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      songsContainer.innerHTML = groups.map(group => {
+        const cardsHtml = group.items.map(item => {
+          const canModify = currentUser && (!item.creadoPor || item.creadoPor === currentUser.uid || esUsuarioAdmin(currentUser));
+          return `
+            <div class="bg-zinc-950/90 border border-zinc-800/90 rounded-xl p-3.5 flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-sm text-white">${escapeHtml(item.cantante)}</span>
+                  <span class="px-2 py-0.5 text-xs font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 rounded-md">
+                    ${escapeHtml(item.tono)}
+                  </span>
+                </div>
+                ${item.notas ? `<p class="text-xs text-zinc-400 mt-1.5 break-words">${escapeHtml(item.notas)}</p>` : ""}
+              </div>
+
+              ${canModify ? `
+                <div class="flex items-center gap-1 shrink-0">
+                  <button data-action="edit" data-id="${escapeHtml(item.id)}" title="Editar tono"
+                    class="p-1.5 text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition">
+                    ✎
+                  </button>
+                  <button data-action="delete" data-id="${escapeHtml(item.id)}" title="Borrar tono"
+                    class="p-1.5 text-xs text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition">
+                    ✕
+                  </button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="bg-zinc-900/75 border border-zinc-800/90 rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="font-bold text-base sm:text-lg text-white truncate">${escapeHtml(group.titulo)}</h3>
+              <button data-action="add-tone" data-song="${escapeHtml(group.titulo)}"
+                class="px-3 py-1.5 text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 rounded-lg transition shrink-0">
+                + Mi tono
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    songsContainer.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+
+      if (action === "add-tone") {
+        openSongModal(null, btn.dataset.song || "");
+        return;
+      }
+
+      const id = btn.dataset.id;
+      const entry = allEntries.find(x => x.id === id);
+      if (!entry) return;
+
+      if (action === "edit") {
+        openSongModal(entry);
+      } else if (action === "delete") {
+        if (!confirm(`¿Borrar el tono de ${entry.cantante} (${entry.tono}) en "${entry.cancion}"?`)) return;
+        try {
+          await deleteDoc(doc(db, "canciones", id));
+        } catch (err) {
+          alert("No se pudo borrar: " + err.message);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
