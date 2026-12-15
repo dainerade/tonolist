@@ -293,18 +293,15 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
 
-    // =========================================================================
-    // === PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE (REEMPLAZA ESTOS DATOS) ===
-    // =========================================================================
+    // Configuración de tu proyecto Firebase (tonolist-99ef9)
     const firebaseConfig = {
-      apiKey: "PEGA_AQUI_TU_API_KEY",
-      authDomain: "TU_PROYECTO.firebaseapp.com",
-      projectId: "TU_PROYECTO",
-      storageBucket: "TU_PROYECTO.firebasestorage.app",
-      messagingSenderId: "TU_SENDER_ID",
-      appId: "TU_APP_ID"
+      apiKey: "AIzaSyCXonsaftG2xbUJnWn50iZ1X04aEe_LioY",
+      authDomain: "tonolist-99ef9.firebaseapp.com",
+      projectId: "tonolist-99ef9",
+      storageBucket: "tonolist-99ef9.firebasestorage.app",
+      messagingSenderId: "823790702885",
+      appId: "1:823790702885:web:2738f03759e0b3e16dcacc"
     };
-    // =========================================================================
 
     // Inicializar Firebase
     const app = initializeApp(firebaseConfig);
@@ -406,8 +403,8 @@
           showAuthError("Correo o contraseña incorrectos.");
         } else if (err.code === "auth/email-already-in-use") {
           showAuthError("Ese correo ya está registrado. Inicia sesión.");
-        } else if (err.code === "auth/invalid-api-key") {
-          showAuthError("Falta configurar tu firebaseConfig en el código HTML.");
+        } else if (err.code === "auth/operation-not-allowed") {
+          showAuthError("Activa 'Correo electrónico/Contraseña' en Seguridad -> Authentication de Firebase.");
         } else {
           showAuthError("Error al iniciar sesión: " + err.message);
         }
@@ -471,7 +468,7 @@
       }, (error) => {
         console.error("Error leyendo Firestore:", error);
         document.getElementById("sync-status").innerHTML =
-          `<span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span> Error de permisos en Firestore`;
+          `<span class="w-1.5 h-1.5 rounded-full bg-red-500 inline-block"></span> Crea Firestore Database en Firebase`;
       });
     }
 
