@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TonoList — Studio & Stage Music Workspace</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            stage: {
+              950: '#07060e',
+              900: '#0d0b18',
+              850: '#131024',
+              800: '#191530',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #07060e;
+      --panel-bg: rgba(19, 16, 36, 0.82);
+      --panel-border: rgba(167, 139, 250, 0.14);
+      --accent-violet: #8b5cf6;
+      --accent-indigo: #6366f1;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg-base); }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(124, 58, 237, 0.18), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 100% 20%, rgba(79, 70, 229, 0.10), transparent 70%),
+        linear-gradient(180deg, #080711 0%, #07060e 100%);
+      background-attachment: fixed;
+      color: #f4f2ff;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    ::selection { background: rgba(139, 92, 246, 0.35); color: #fff; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #090812; }
+    ::-webkit-scrollbar-thumb { background: #2e2647; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #4c3d75; }
+
+    .glass-surface {
+      background: linear-gradient(155deg, rgba(24, 20, 44, 0.88), rgba(13, 11, 24, 0.94));
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .glass-card {
+      background: linear-gradient(160deg, rgba(22, 18, 40, 0.90), rgba(12, 10, 22, 0.96));
+      border: 1px solid rgba(167, 139, 250, 0.13);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(167, 139, 250, 0.28);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32), 0 0 28px rgba(139, 92, 246, 0.06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #a78bfa 0%, #8b5cf6 55%, #6366f1 100%);
+      color: #0b0718;
+      font-weight: 800;
+      border: 1px solid rgba(221, 214, 254, 0.4);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      transition: all 0.18s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(124, 58, 237, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    input, select, textarea {
+      color-scheme: dark;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none !important;
+      border-color: rgba(167, 139, 250, 0.7) !important;
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+    }
+
+    /* Animación de entrada para modales y toasts */
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-modal { animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-toast { animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Ocultar barra de scroll en filtros horizontales móviles */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Modo Escenario High-Contrast */
+    .stage-overlay {
+      background: radial-gradient(circle at 50% 0%, #16112c 0%, #05040a 65%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-96 z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- PANTALLA 1: AUTENTICACIÓN (LOGIN / REGISTRO)              -->
+  <!-- ========================================================= -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+    <div class="w-full max-w-md glass-surface rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute top-0 inset-x-10 h-px bg-gradient-to-r from-transparent via-violet-400/70 to-transparent"></div>
+
+      <div class="text-center mb-7">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500/25 to-indigo-500/10 border border-violet-400/35 text-violet-300 mb-4 shadow-lg shadow-violet-500/10">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/>
+            <circle cx="18" cy="16" r="3"/>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 mb-2.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Studio & Live Stage Sync
+        </div>
+        <h1 class="text-3xl font-black tracking-tight text-white">TonoList</h1>
+        <p class="text-xs sm:text-sm text-zinc-400 mt-1.5">Tonalidades, repertorio y setlists en tiempo real</p>
+      </div>
+
+      <!-- Pestañas Login / Registro -->
+      <div class="grid grid-cols-2 gap-1 p-1 bg-stage-950/90 rounded-2xl border border-zinc-800/90 mb-5">
+        <button id="tab-login" type="button" class="py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-zinc-800 text-white shadow transition">
+          Iniciar sesión
+        </button>
+        <button id="tab-register" type="button" class="py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-zinc-400 hover:text-white transition">
+          Crear cuenta
+        </button>
+      </div>
+
+      <!-- Formulario -->
+      <form id="auth-form" class="space-y-4">
+        <div id="name-field-container" class="hidden">
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Tu nombre de cantante / músico</label>
+          <input id="auth-name" type="text" placeholder="Ej. Dainer, Eliecer..."
+            class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Correo electrónico</label>
+          <input id="auth-email" type="email" required placeholder="musico@ejemplo.com"
+            class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Contraseña</label>
+          <input id="auth-password" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"
+            class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+        </div>
+
+        <p id="auth-error" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/25 rounded-xl p-3"></p>
+
+        <button id="auth-submit-btn" type="submit" class="w-full py-3 px-4 btn-primary text-sm rounded-xl">
+          Entrar al repertorio
+        </button>
+      </form>
+
+      <div class="relative my-5">
+        <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-zinc-800/90"></div></div>
+        <div class="relative flex justify-center text-xs"><span class="px-2.5 bg-stage-900 text-zinc-500">o continúa con</span></div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button id="btn-google" type="button"
+          class="w-full py-2.5 px-4 bg-zinc-800/80 hover:bg-zinc-800 text-white font-semibold text-sm rounded-xl border border-zinc-700/80 flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21.4 7.4 24 12 24z"/>
+          </svg>
+          Continuar con Google
+        </button>
+
+        <button id="btn-guest" type="button"
+          class="w-full py-2.5 px-4 bg-transparent hover:bg-zinc-800/40 text-zinc-400 hover:text-zinc-200 font-medium text-xs rounded-xl border border-zinc-800/80 transition">
+          Acceso rápido como invitado
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL PARA ELEGIR CONGREGACIÓN + PIN                      -->
+  <!-- ========================================================= -->
+  <div id="cong-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md glass-surface rounded-3xl p-6 space-y-5 animate-modal">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold text-white tracking-tight">Tu congregación</h2>
+          <p class="text-xs text-zinc-400 mt-1">Se recordará tu elección y se filtrará solo su repertorio y setlists.</p>
+        </div>
+        <span id="admin-badge" class="hidden px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider bg-violet-400/15 text-violet-300 border border-violet-400/30 rounded-full shrink-0">
+          Admin
+        </span>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Selecciona congregación</label>
+          <div class="flex gap-2">
+            <select id="cong-select"
+              class="flex-1 px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white">
+              <option value="">Cargando congregaciones...</option>
+            </select>
+
+            <button id="btn-delete-cong" type="button" title="Eliminar congregación seleccionada"
+              class="hidden px-3 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/25 rounded-xl text-xs font-semibold transition shrink-0">
+              Borrar
+            </button>
+          </div>
+        </div>
+
+        <!-- Caja de PIN para congregaciones protegidas -->
+        <div id="pin-field-box" class="hidden bg-stage-950/90 border border-violet-500/25 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="input-cong-pin" class="text-xs font-semibold text-violet-300 flex items-center gap-1.5">
+              <span>🔒</span> PIN de acceso requerido
+            </label>
+            <button id="btn-toggle-pin-vis" type="button" class="text-[11px] text-zinc-400 hover:text-white transition">
+              Mostrar
+            </button>
+          </div>
+          <input id="input-cong-pin" type="password" inputmode="text" maxlength="32" placeholder="Escribe el código de acceso"
+            class="w-full px-3.5 py-2 bg-zinc-900 border border-zinc-800 rounded-xl text-sm font-mono tracking-widest text-white placeholder-zinc-500" />
+        </div>
+      </div>
+
+      <button id="btn-confirm-cong" type="button" class="w-full py-3 px-4 btn-primary text-sm rounded-xl">
+        Entrar a esta congregación
+      </button>
+
+      <!-- Panel exclusivo de administrador para crear congregación con PIN -->
+      <div id="admin-cong-panel" class="hidden border-t border-zinc-800/90 pt-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-zinc-200">Nueva congregación (Admin)</p>
+          <span class="text-[11px] text-zinc-500">PIN opcional</span>
+        </div>
+        <form id="new-cong-form" class="space-y-2.5">
+          <div class="flex gap-2">
+            <input id="input-new-cong" type="text" required placeholder="Ej. Tame, Botalón..."
+              class="flex-1 px-3.5 py-2 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+            <input id="input-new-cong-pin" type="text" inputmode="text" maxlength="32" placeholder="Código PIN"
+              class="w-28 px-3 py-2 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm font-mono text-violet-300 placeholder-zinc-500" />
+          </div>
+          <button type="submit"
+            class="w-full py-2.5 bg-zinc-800/90 hover:bg-zinc-700 text-violet-300 font-bold text-xs rounded-xl border border-zinc-700/80 transition">
+            + Crear congregación
+          </button>
+        </form>
+      </div>
+
+      <div id="admin-pin-panel" class="hidden border-t border-zinc-800/90 pt-4 space-y-2.5">
+        <div>
+          <p class="text-xs font-bold text-zinc-200">Administrar código de acceso</p>
+          <p class="text-[11px] text-zinc-500 mt-1">Establece, cambia o elimina el código de la congregación seleccionada.</p>
+        </div>
+        <form id="admin-pin-form" class="flex gap-2">
+          <input id="admin-pin-value" type="password" inputmode="text" maxlength="32"
+            placeholder="Nuevo código (vacío = sin código)"
+            class="min-w-0 flex-1 px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm font-mono text-violet-300 placeholder-zinc-500" />
+          <button type="submit" class="px-4 py-2.5 bg-violet-400/15 hover:bg-violet-400/25 text-violet-200 border border-violet-400/30 rounded-xl text-xs font-bold">
+            Guardar
+          </button>
+        </form>
+        <p id="admin-pin-status" class="hidden text-[11px] text-emerald-300"></p>
+      </div>
+
+      <p id="cong-error" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/25 rounded-xl p-3"></p>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- PANTALLA 2: APLICACIÓN PRINCIPAL                          -->
+  <!-- ========================================================= -->
+  <div id="app-screen" class="hidden flex-1 flex flex-col">
+
+    <!-- HEADER COMPACTO & FUNCIONAL -->
+    <header class="sticky top-0 z-30 glass-surface border-b border-violet-500/15">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <!-- Marca + Congregación activa -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500/25 to-indigo-600/15 border border-violet-400/35 flex items-center justify-center text-violet-300 shrink-0 shadow-inner">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-black text-base sm:text-lg tracking-tight text-white">TonoList</h1>
+              <button id="btn-change-cong" type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/35 rounded-full truncate max-w-[170px] sm:max-w-[260px] transition"
+                title="Cambiar de congregación">
+                <span id="active-cong-label">Sin congregación</span>
+                <span class="text-[10px] opacity-80">▾</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <p id="sync-status" class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En vivo
+              </p>
+              <span class="text-zinc-700 text-[10px]">•</span>
+              <span id="cong-pin-badge" class="hidden text-[10px] font-mono text-violet-300 bg-violet-500/15 px-1.5 py-0.5 rounded">🔒 PIN activo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Usuario + Cerrar sesión -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="text-right hidden md:block">
+            <p id="user-display-name" class="text-xs font-bold text-zinc-100">Cantante</p>
+            <p id="user-display-email" class="text-[11px] text-zinc-500"></p>
+          </div>
+          <button id="btn-logout" title="Cerrar sesión"
+            class="px-3 py-2 text-xs font-semibold bg-zinc-900/90 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 rounded-xl transition">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+
+      <!-- BARRA SUPERIOR DE MÉTRICAS Y NAVEGACIÓN PRINCIPAL -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-violet-500/15">
+        <!-- Pestañas Principales -->
+        <div class="inline-flex items-center p-1 bg-stage-900/90 border border-violet-500/20 rounded-2xl w-full sm:w-auto">
+          <button id="nav-tab-library" type="button"
+            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-violet-500/20 text-white border border-violet-400/35 shadow-sm flex items-center justify-center gap-2 transition">
+            <span>♫</span> Biblioteca de Tonos
+          </button>
+          <button id="nav-tab-setlist" type="button"
+            class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white flex items-center justify-center gap-2 transition relative">
+            <span>☰</span> Setlists & Escenario
+            <span id="setlist-count-badge" class="px-2 py-0.5 text-[11px] font-mono font-extrabold bg-violet-500 text-zinc-950 rounded-full">0</span>
+          </button>
+        </div>
+
+        <!-- Píldoras de Métricas Compactas -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="px-3 py-1.5 rounded-xl bg-stage-900/80 border border-zinc-800/90 flex items-center gap-2">
+            <span class="text-violet-400 text-xs">♫</span>
+            <span id="song-counter" class="text-xs font-bold text-zinc-200 font-mono">0 canciones</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-stage-900/80 border border-zinc-800/90 flex items-center gap-2">
+            <span class="text-indigo-400 text-xs">♯</span>
+            <span id="tone-counter" class="text-xs font-bold text-zinc-200 font-mono">0 tonos</span>
+          </div>
+          <div class="px-3 py-1.5 rounded-xl bg-stage-900/80 border border-zinc-800/90 flex items-center gap-2">
+            <span class="text-emerald-400 text-xs">☰</span>
+            <span id="saved-setlists-counter" class="text-xs font-bold text-zinc-200 font-mono">0 setlists</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- VISTA 1: BIBLIOTECA DE TONOS + PANEL LATERAL DE SETLIST -->
+      <!-- ======================================================= -->
+      <div id="view-library" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+        <!-- COLUMNA IZQUIERDA (8 cols en xl): Búsqueda, Filtros y Lista de Canciones -->
+        <div class="xl:col-span-8 space-y-4">
+
+          <!-- Buscador + Botón Nuevo Tono -->
+          <div class="flex flex-col sm:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-zinc-400 absolute left-4 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input id="search-input" type="text" placeholder="Buscar canción, cantante, tono o nota... (Atajo: /)"
+                class="w-full pl-11 pr-10 py-3 glass-surface rounded-2xl text-sm text-white placeholder-zinc-500" />
+              <button id="clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs font-bold px-2 py-1 rounded-lg hover:bg-zinc-800 transition">
+                ✕
+              </button>
+            </div>
+
+            <button id="btn-open-modal" type="button"
+              class="px-5 py-3 btn-primary text-xs sm:text-sm rounded-2xl flex items-center justify-center gap-2 shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              Agregar canción / tono
+            </button>
+          </div>
+
+          <!-- Filtros de Autoría + Filtro Rápido por Tonalidad (Key) -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-stage-900/60 border border-zinc-800/80 rounded-2xl p-2.5">
+            <!-- Todas / Mis tonos -->
+            <div class="inline-flex items-center gap-1 p-1 bg-stage-950/90 rounded-xl border border-zinc-800/80 shrink-0">
+              <button id="filter-all" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-white shadow-sm transition">
+                Todas
+              </button>
+              <button id="filter-mine" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition">
+                Mis tonos
+              </button>
+            </div>
+
+            <!-- Filtro Rápido por Tonalidad -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5" id="key-filter-bar">
+              <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider px-1.5 shrink-0">Tono:</span>
+              <button type="button" data-key-filter="ALL" class="key-chip active px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-violet-500/20 text-violet-200 border border-violet-400/40 shrink-0 transition">Todos</button>
+              <button type="button" data-key-filter="C" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">Do (C)</button>
+              <button type="button" data-key-filter="D" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">Re (D)</button>
+              <button type="button" data-key-filter="E" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">Mi (E)</button>
+              <button type="button" data-key-filter="F" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">Fa (F)</button>
+              <button type="button" data-key-filter="G" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">Sol (G)</button>
+              <button type="button" data-key-filter="A" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">La (A)</button>
+              <button type="button" data-key-filter="B" class="key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition">Si (B)</button>
+            </div>
+          </div>
+
+          <!-- Lista de Canciones Agrupadas -->
+          <div id="songs-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <!-- Estado Vacío -->
+          <div id="empty-state" class="hidden text-center py-14 px-5 glass-surface border-dashed rounded-3xl">
+            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-400/25 flex items-center justify-center text-violet-300 mx-auto mb-3 text-xl">♪</div>
+            <p class="text-zinc-100 font-bold text-base">No se encontraron canciones con ese filtro</p>
+            <p class="text-zinc-400 text-xs mt-1 max-w-sm mx-auto">Prueba limpiando la búsqueda o registra una nueva canción con su tonalidad.</p>
+          </div>
+        </div>
+
+        <!-- COLUMNA DERECHA (4 cols en xl): Constructor Rápido de Setlist Activo -->
+        <aside class="xl:col-span-4 glass-surface rounded-3xl p-5 space-y-4 sticky top-20">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <h2 class="text-sm font-extrabold uppercase tracking-wider text-violet-200">Setlist Activo</h2>
+              </div>
+              <p class="text-[11px] text-zinc-400 mt-0.5">Arma el orden del servicio en un clic</p>
+            </div>
+            <button id="btn-open-stage-mini" type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 transition">
+              <span>⚡</span> Escenario
+            </button>
+          </div>
+
+          <!-- Nombre del Setlist -->
+          <div class="flex gap-2">
+            <input id="mini-setlist-name" type="text" placeholder="Ej. Domingo Mañana, Vigilia..."
+              class="flex-1 px-3.5 py-2 bg-stage-950/90 border border-zinc-800 rounded-xl text-xs sm:text-sm font-semibold text-white placeholder-zinc-500" />
+            <button id="btn-save-setlist-mini" type="button" title="Guardar setlist en la nube"
+              class="px-3.5 py-2 btn-primary text-xs rounded-xl shrink-0">
+              Guardar
+            </button>
+          </div>
+
+          <!-- Lista de canciones en el setlist activo -->
+          <div id="mini-setlist-items" class="space-y-2 max-h-[380px] overflow-y-auto pr-1"></div>
+
+          <!-- Acciones rápidas del Setlist -->
+          <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+            <button id="btn-copy-whatsapp-mini" type="button"
+              class="flex-1 py-2 px-3 rounded-xl text-xs font-bold bg-zinc-800/90 hover:bg-zinc-800 text-zinc-200 border border-zinc-700/80 flex items-center justify-center gap-1.5 transition">
+              <span>📋</span> Copiar WhatsApp
+            </button>
+            <button id="btn-clear-setlist-mini" type="button"
+              class="py-2 px-3 rounded-xl text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-500/20 transition">
+              Limpiar
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- ======================================================= -->
+      <!-- VISTA 2: SETLISTS GUARDADOS & CONSTRUCTOR COMPLETO      -->
+      <!-- ======================================================= -->
+      <div id="view-setlist" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Columna Izquierda (7 cols): Editor Completo del Setlist -->
+        <section class="lg:col-span-7 glass-surface rounded-3xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-zinc-800/80">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-violet-300">Constructor de Servicio</span>
+              <h2 class="text-xl font-black text-white mt-0.5">Orden de Canciones y Tonos</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-new-setlist" type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 transition">
+                + Nuevo Setlist
+              </button>
+              <button id="btn-open-stage-full" type="button"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 transition">
+                <span>⚡</span> Modo Escenario
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario de Título y Notas del Setlist -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 mb-1">Nombre del servicio o evento *</label>
+              <input id="full-setlist-name" type="text" placeholder="Ej. Culto Dominical 10:00 AM"
+                class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm font-bold text-white placeholder-zinc-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-400 mb-1">Fecha / Nota general (opcional)</label>
+              <input id="full-setlist-note" type="text" placeholder="Ej. Ensayo sábado 4pm • Director: Dainer"
+                class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+            </div>
+          </div>
+
+          <!-- Lista Editable con Ordenamiento -->
+          <div id="full-setlist-items" class="space-y-2.5"></div>
+
+          <!-- Barra de Acciones -->
+          <div class="pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="btn-copy-whatsapp-full" type="button"
+                class="px-4 py-2.5 rounded-xl text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 flex items-center gap-2 transition">
+                <span>📲</span> Compartir para WhatsApp
+              </button>
+              <button id="btn-go-add-songs" type="button"
+                class="px-4 py-2.5 rounded-xl text-xs font-bold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30 transition">
+                + Añadir canciones desde biblioteca
+              </button>
+            </div>
+
+            <button id="btn-save-setlist-full" type="button" class="px-6 py-2.5 btn-primary text-xs sm:text-sm rounded-xl">
+              Guardar Setlist en Congregación
+            </button>
+          </div>
+        </section>
+
+        <!-- Columna Derecha (5 cols): Setlists Guardados en la Congregación -->
+        <section class="lg:col-span-5 glass-surface rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-300">Historial en la Nube</span>
+              <h3 class="text-lg font-extrabold text-white mt-0.5">Setlists Guardados</h3>
+            </div>
+            <span id="saved-setlists-pill" class="px-2.5 py-1 text-xs font-mono font-bold bg-violet-500/15 text-violet-300 border border-violet-400/30 rounded-full">0</span>
+          </div>
+
+          <div id="saved-setlists-list" class="space-y-3"></div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL PARA AGREGAR / EDITAR TONO                          -->
+  <!-- ========================================================= -->
+  <div id="song-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-lg glass-surface rounded-3xl p-6 shadow-2xl animate-modal">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 id="modal-title" class="text-lg font-extrabold text-white">Registrar tono de canción</h2>
+          <p id="modal-cong-subtitle" class="text-xs text-violet-300 font-semibold mt-0.5"></p>
+        </div>
+        <button id="btn-close-modal" type="button" class="text-zinc-400 hover:text-white p-2 rounded-xl hover:bg-zinc-800 transition">✕</button>
+      </div>
+
+      <form id="song-form" class="space-y-4">
+        <input type="hidden" id="edit-doc-id" />
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nombre de la canción *</label>
+          <input id="input-song" type="text" list="existing-songs-datalist" required placeholder="Ej. Yo quiero más de ti"
+            class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+          <datalist id="existing-songs-datalist"></datalist>
+          <p class="text-[11px] text-zinc-500 mt-1">Sugerencia: selecciona una canción existente si ya está en la lista para agrupar su tono.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Tono (Key) *</label>
+            <input id="input-key" type="text" required placeholder="Ej. G (Sol) mayor"
+              class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm font-mono font-bold text-violet-300 placeholder-zinc-600" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Cantante *</label>
+            <input id="input-singer" type="text" required placeholder="Nombre del cantante"
+              class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+          </div>
+        </div>
+
+        <!-- Selector Visual de Tonos Rápidos -->
+        <div class="bg-stage-950/70 border border-zinc-800/80 rounded-2xl p-3 space-y-2">
+          <span class="block text-[11px] font-semibold text-zinc-400">Atajos rápidos de tonalidad:</span>
+          <div class="flex flex-wrap gap-1.5" id="quick-keys">
+            <button type="button" data-key="C (Do)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Do (C)</button>
+            <button type="button" data-key="D (Re)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Re (D)</button>
+            <button type="button" data-key="E (Mi)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Mi (E)</button>
+            <button type="button" data-key="F (Fa)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Fa (F)</button>
+            <button type="button" data-key="G (Sol)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Sol (G)</button>
+            <button type="button" data-key="A (La)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">La (A)</button>
+            <button type="button" data-key="B (Si)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Si (B)</button>
+            <button type="button" data-key="Am (La menor)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-indigo-500/20 hover:text-indigo-200 hover:border-indigo-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Lam</button>
+            <button type="button" data-key="Em (Mi menor)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-indigo-500/20 hover:text-indigo-200 hover:border-indigo-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Mim</button>
+            <button type="button" data-key="Dm (Re menor)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-indigo-500/20 hover:text-indigo-200 hover:border-indigo-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Rem</button>
+            <button type="button" data-key="F#m (Fa# menor)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-indigo-500/20 hover:text-indigo-200 hover:border-indigo-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Fa#m</button>
+            <button type="button" data-key="Bb (Sib)" class="px-2.5 py-1 text-xs font-mono bg-zinc-900 hover:bg-violet-500/20 hover:text-violet-200 hover:border-violet-400/40 border border-zinc-800 rounded-lg text-zinc-300 transition">Sib (Bb)</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Notas opcionales (Capo, arreglos, puente, ritmo)</label>
+          <input id="input-notes" type="text" placeholder="Ej. Capo 2 • Empieza suave solo piano..."
+            class="w-full px-3.5 py-2.5 bg-stage-950/90 border border-zinc-800 rounded-xl text-sm text-white placeholder-zinc-500" />
+        </div>
+
+        <p id="song-error" class="hidden text-xs text-red-300 bg-red-500/10 border border-red-500/25 rounded-xl p-3"></p>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="btn-cancel-modal"
+            class="px-4 py-2.5 text-xs font-semibold text-zinc-400 hover:text-white rounded-xl transition">
+            Cancelar
+          </button>
+          <button type="submit" id="btn-save-song" class="px-5 py-2.5 btn-primary text-xs rounded-xl">
+            Guardar tono
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO ESCENARIO / EN VIVO (STAGE VIEW FULLSCREEN)          -->
+  <!-- ========================================================= -->
+  <div id="stage-modal" class="hidden fixed inset-0 z-[60] stage-overlay flex flex-col overflow-y-auto">
+    <!-- Barra superior del escenario -->
+    <div class="sticky top-0 z-10 bg-black/80 backdrop-blur-md border-b border-violet-500/20 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> EN VIVO
+        </span>
+        <div class="min-w-0">
+          <h2 id="stage-title" class="text-lg sm:text-2xl font-black text-white truncate">Setlist del Servicio</h2>
+          <p id="stage-subtitle" class="text-xs text-zinc-400 truncate"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-stage-copy" type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 transition">
+          📋 Copiar
+        </button>
+        <button id="btn-close-stage" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-extrabold bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-500/35 transition">
+          Salir Escenario ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjetas Gigantes de Alto Contraste para Atril / Tablet / Móvil -->
+    <div id="stage-cards-container" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 space-y-4"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- LÓGICA DE FIREBASE Y APLICACIÓN                           -->
+  <!-- ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      where,
+      orderBy,
+      serverTimestamp,
+      setDoc,
+      getDoc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXonsaftG2xbUJnWn50iZ1X04aEe_LioY",
+      authDomain: "tonolist-99ef9.firebaseapp.com",
+      projectId: "tonolist-99ef9",
+      storageBucket: "tonolist-99ef9.firebasestorage.app",
+      messagingSenderId: "823790702885",
+      appId: "1:823790702885:web:2738f03759e0b3e16dcacc"
+    };
+
+    const ADMIN_EMAILS = ["dainerade@gmail.com"];
+    const ADMIN_UIDS = ["WB6ErrEAozYfybssFxGOApg9aEh2"];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const songsCollection = collection(db, "canciones");
+    const congregationsCollection = collection(db, "congregaciones");
+    const setlistsCollection = collection(db, "setlists");
+
+    // Estado global
+    let currentUser = null;
+    let congregationsList = [];
+    let activeCongregation = null;
+    let allEntries = [];
+    let savedSetlists = [];
+    let activeSetlist = {
+      id: null,
+      nombre: "",
+      nota: "",
+      items: [] // { entryId, cancion, tono, cantante, notas }
+    };
+    let filterMode = "all";
+    let keyFilter = "ALL";
+    let activeMainTab = "library";
+    let isRegisterMode = false;
+    let unsubscribeCongregations = null;
+    let unsubscribeSongs = null;
+    let unsubscribeSetlists = null;
+
+    // --- Sistema de Notificaciones Toast (Sin alert nativo) ---
+    function showToast(message, type = "success") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const styles = {
+        success: "bg-stage-900/95 border-emerald-500/40 text-emerald-200 shadow-emerald-950/50",
+        info: "bg-stage-900/95 border-violet-500/40 text-violet-200 shadow-violet-950/50",
+        error: "bg-stage-900/95 border-red-500/40 text-red-200 shadow-red-950/50"
+      };
+      const icons = { success: "✓", info: "♫", error: "⚠" };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs sm:text-sm font-semibold animate-toast ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span class="w-6 h-6 rounded-lg bg-white/5 flex items-center justify-center shrink-0 font-bold">${icons[type] || "✦"}</span>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        toast.style.transition = "all 0.2s ease";
+        setTimeout(() => toast.remove(), 220);
+      }, 3200);
+    }
+
+    // --- Copiar al portapapeles compatible con iFrames ---
+    function copyToClipboard(text, successMsg = "Copiado al portapapeles") {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (err) {
+        showToast("No se pudo copiar el texto", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function esUsuarioAdmin(user) {
+      if (!user) return false;
+      const email = (user.email || "").toLowerCase().trim();
+      return ADMIN_UIDS.includes(user.uid) || ADMIN_EMAILS.includes(email);
+    }
+
+    function membershipId(uid, congId) { return `${uid}__${congId}`; }
+
+    async function usuarioPertenece(uid, congId) {
+      const ref = doc(db, "miembros", membershipId(uid, congId));
+      const snap = await getDoc(ref);
+      return snap.exists();
+    }
+
+    async function validarCodigoYEntrar(cong, codigoIngresado) {
+      const uid = currentUser.uid;
+      const memberId = membershipId(uid, cong.id);
+      const memberRef = doc(db, "miembros", memberId);
+      const memberSnap = await getDoc(memberRef);
+      if (memberSnap.exists()) return true;
+
+      const validationRef = doc(db, "validaciones", memberId);
+      const batch = writeBatch(db);
+      batch.set(validationRef, {
+        uid,
+        congregacionId: cong.id,
+        codigoIngresado: String(codigoIngresado || "").trim(),
+        creadoEn: serverTimestamp()
+      });
+      batch.set(memberRef, {
+        uid,
+        congregacionId: cong.id,
+        congregacionNombre: cong.nombre,
+        creadoEn: serverTimestamp()
+      });
+      await batch.commit();
+      return true;
+    }
+
+    function normalizarTexto(str = "") {
+      return str
+        .toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function escapeHtml(str = "") {
+      return str
+        .toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getCurrentSingerName() {
+      if (!currentUser) return "";
+      return currentUser.displayName || (currentUser.email ? currentUser.email.split("@")[0] : "Cantante Invitado");
+    }
+
+    function getSavedCongId(uid) {
+      return localStorage.getItem(`tonolist_cong_${uid}`) || "";
+    }
+
+    function saveCongId(uid, congId) {
+      localStorage.setItem(`tonolist_cong_${uid}`, congId);
+    }
+
+    function clearSavedCongId(uid) {
+      localStorage.removeItem(`tonolist_cong_${uid}`);
+    }
+
+    // Coincidencia inteligente de tonalidad (ej. "G" coincide con "G (Sol)", "Sol", "Gm", etc.)
+    function matchesKeyFilter(tonoStr, filterLetter) {
+      if (filterLetter === "ALL") return true;
+      const norm = normalizarTexto(tonoStr);
+      const map = {
+        C: ["c", "do"],
+        D: ["d", "re"],
+        E: ["e", "mi"],
+        F: ["f", "fa"],
+        G: ["g", "sol"],
+        A: ["a", "la"],
+        B: ["b", "si"]
+      };
+      const tokens = map[filterLetter] || [];
+      return tokens.some(tok => {
+        const regex = new RegExp(`(^|[^a-z])${tok}(#|b|m|maj|min|sus|dim|aug|\\s|\\(|\\)|$)`, "i");
+        return regex.test(norm);
+      });
+    }
+
+    // Referencias DOM - Auth
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegister = document.getElementById("tab-register");
+    const nameFieldContainer = document.getElementById("name-field-container");
+    const authForm = document.getElementById("auth-form");
+    const authName = document.getElementById("auth-name");
+    const authEmail = document.getElementById("auth-email");
+    const authPassword = document.getElementById("auth-password");
+    const authSubmitBtn = document.getElementById("auth-submit-btn");
+    const authError = document.getElementById("auth-error");
+    const btnGoogle = document.getElementById("btn-google");
+    const btnGuest = document.getElementById("btn-guest");
+    const btnLogout = document.getElementById("btn-logout");
+
+    // Referencias DOM - Congregación
+    const congModal = document.getElementById("cong-modal");
+    const adminBadge = document.getElementById("admin-badge");
+    const congSelect = document.getElementById("cong-select");
+    const btnDeleteCong = document.getElementById("btn-delete-cong");
+    const pinFieldBox = document.getElementById("pin-field-box");
+    const inputCongPin = document.getElementById("input-cong-pin");
+    const btnTogglePinVis = document.getElementById("btn-toggle-pin-vis");
+    const btnConfirmCong = document.getElementById("btn-confirm-cong");
+    const adminCongPanel = document.getElementById("admin-cong-panel");
+    const adminPinPanel = document.getElementById("admin-pin-panel");
+    const adminPinForm = document.getElementById("admin-pin-form");
+    const adminPinValue = document.getElementById("admin-pin-value");
+    const adminPinStatus = document.getElementById("admin-pin-status");
+    const newCongForm = document.getElementById("new-cong-form");
+    const inputNewCong = document.getElementById("input-new-cong");
+    const inputNewCongPin = document.getElementById("input-new-cong-pin");
+    const congError = document.getElementById("cong-error");
+    const btnChangeCong = document.getElementById("btn-change-cong");
+    const activeCongLabel = document.getElementById("active-cong-label");
+    const congPinBadge = document.getElementById("cong-pin-badge");
+    const modalCongSubtitle = document.getElementById("modal-cong-subtitle");
+
+    // Referencias DOM - App & Navegación
+    const userDisplayName = document.getElementById("user-display-name");
+    const userDisplayEmail = document.getElementById("user-display-email");
+    const navTabLibrary = document.getElementById("nav-tab-library");
+    const navTabSetlist = document.getElementById("nav-tab-setlist");
+    const viewLibrary = document.getElementById("view-library");
+    const viewSetlist = document.getElementById("view-setlist");
+    const setlistCountBadge = document.getElementById("setlist-count-badge");
+
+    const searchInput = document.getElementById("search-input");
+    const clearSearchBtn = document.getElementById("clear-search");
+    const filterAllBtn = document.getElementById("filter-all");
+    const filterMineBtn = document.getElementById("filter-mine");
+    const songCounter = document.getElementById("song-counter");
+    const toneCounter = document.getElementById("tone-counter");
+    const savedSetlistsCounter = document.getElementById("saved-setlists-counter");
+    const songsContainer = document.getElementById("songs-container");
+    const emptyState = document.getElementById("empty-state");
+    const existingSongsDatalist = document.getElementById("existing-songs-datalist");
+
+    // Referencias DOM - Modal Canción
+    const songModal = document.getElementById("song-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const btnOpenModal = document.getElementById("btn-open-modal");
+    const btnCloseModal = document.getElementById("btn-close-modal");
+    const btnCancelModal = document.getElementById("btn-cancel-modal");
+    const songForm = document.getElementById("song-form");
+    const editDocId = document.getElementById("edit-doc-id");
+    const inputSong = document.getElementById("input-song");
+    const inputKey = document.getElementById("input-key");
+    const inputSinger = document.getElementById("input-singer");
+    const inputNotes = document.getElementById("input-notes");
+    const songError = document.getElementById("song-error");
+
+    // Referencias DOM - Setlist & Escenario
+    const miniSetlistName = document.getElementById("mini-setlist-name");
+    const miniSetlistItems = document.getElementById("mini-setlist-items");
+    const fullSetlistName = document.getElementById("full-setlist-name");
+    const fullSetlistNote = document.getElementById("full-setlist-note");
+    const fullSetlistItems = document.getElementById("full-setlist-items");
+    const savedSetlistsList = document.getElementById("saved-setlists-list");
+    const savedSetlistsPill = document.getElementById("saved-setlists-pill");
+
+    const stageModal = document.getElementById("stage-modal");
+    const stageTitle = document.getElementById("stage-title");
+    const stageSubtitle = document.getElementById("stage-subtitle");
+    const stageCardsContainer = document.getElementById("stage-cards-container");
+
+    // --- Navegación entre pestañas principales ---
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      if (tab === "library") {
+        viewLibrary.classList.remove("hidden");
+        viewSetlist.classList.add("hidden");
+        navTabLibrary.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-violet-500/20 text-white border border-violet-400/35 shadow-sm flex items-center justify-center gap-2 transition";
+        navTabSetlist.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white flex items-center justify-center gap-2 transition relative";
+      } else {
+        viewLibrary.classList.add("hidden");
+        viewSetlist.classList.remove("hidden");
+        navTabSetlist.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-violet-500/20 text-white border border-violet-400/35 shadow-sm flex items-center justify-center gap-2 transition relative";
+        navTabLibrary.className = "flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-zinc-400 hover:text-white flex items-center justify-center gap-2 transition";
+        renderSetlistUI();
+      }
+    }
+
+    navTabLibrary.addEventListener("click", () => switchMainTab("library"));
+    navTabSetlist.addEventListener("click", () => switchMainTab("setlist"));
+    document.getElementById("btn-go-add-songs").addEventListener("click", () => switchMainTab("library"));
+
+    // --- Auth tabs ---
+    tabLogin.addEventListener("click", () => {
+      isRegisterMode = false;
+      tabLogin.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-zinc-800 text-white shadow transition";
+      tabRegister.className = "py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-zinc-400 hover:text-white transition";
+      nameFieldContainer.classList.add("hidden");
+      authSubmitBtn.textContent = "Entrar al repertorio";
+      authError.classList.add("hidden");
+    });
+
+    tabRegister.addEventListener("click", () => {
+      isRegisterMode = true;
+      tabRegister.className = "py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-zinc-800 text-white shadow transition";
+      tabLogin.className = "py-2.5 text-xs sm:text-sm font-semibold rounded-xl text-zinc-400 hover:text-white transition";
+      nameFieldContainer.classList.remove("hidden");
+      authSubmitBtn.textContent = "Crear cuenta y entrar";
+      authError.classList.add("hidden");
+    });
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    authForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authError.classList.add("hidden");
+      const email = authEmail.value.trim();
+      const password = authPassword.value;
+      const name = authName.value.trim();
+
+      try {
+        if (isRegisterMode) {
+          if (!name) return showAuthError("Por favor escribe tu nombre de cantante.");
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(cred.user, { displayName: name });
+          userDisplayName.textContent = name;
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {
+          showAuthError("Correo o contraseña incorrectos.");
+        } else if (err.code === "auth/email-already-in-use") {
+          showAuthError("Ese correo ya está registrado. Inicia sesión.");
+        } else {
+          showAuthError("Error al iniciar sesión: " + err.message);
+        }
+      }
+    });
+
+    btnGoogle.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (err) {
+        showAuthError("No se pudo iniciar con Google. Verifica el proveedor en Firebase.");
+      }
+    });
+
+    btnGuest.addEventListener("click", async () => {
+      authError.classList.add("hidden");
+      try {
+        await signInAnonymously(auth);
+      } catch (err) {
+        showAuthError("Activa el acceso 'Anónimo' en Authentication de Firebase.");
+      }
+    });
+
+    btnLogout.addEventListener("click", () => {
+      activeCongregation = null;
+      allEntries = [];
+      savedSetlists = [];
+      resetActiveSetlist(false);
+      signOut(auth);
+    });
+
+    // --- Observador de sesión ---
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        authScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
+        const esAdminActual = esUsuarioAdmin(user);
+        userDisplayName.textContent = getCurrentSingerName();
+        userDisplayEmail.textContent = user.email || "Modo invitado";
+
+        adminBadge.classList.toggle("hidden", !esAdminActual);
+        adminCongPanel.classList.toggle("hidden", !esAdminActual);
+        adminPinPanel.classList.toggle("hidden", !esAdminActual);
+        btnDeleteCong.classList.toggle("hidden", !esAdminActual);
+
+        activeCongregation = null;
+        activeCongLabel.textContent = "Cargando...";
+        congPinBadge.classList.add("hidden");
+        congError.classList.add("hidden");
+
+        iniciarEscuchaCongregaciones();
+      } else {
+        authScreen.classList.remove("hidden");
+        appScreen.classList.add("hidden");
+        congModal.classList.add("hidden");
+        if (unsubscribeCongregations) unsubscribeCongregations();
+        if (unsubscribeSongs) unsubscribeSongs();
+        if (unsubscribeSetlists) unsubscribeSetlists();
+      }
+    });
+
+    // --- Escuchar congregaciones en vivo ---
+    function iniciarEscuchaCongregaciones() {
+      const q = query(congregationsCollection, orderBy("nombre", "asc"));
+      if (unsubscribeCongregations) unsubscribeCongregations();
+
+      unsubscribeCongregations = onSnapshot(q, async (snapshot) => {
+        congregationsList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const savedId = getSavedCongId(currentUser.uid);
+        const savedCong = congregationsList.find(c => c.id === savedId);
+
+        if (!activeCongregation && savedCong) {
+          const savedMembership = esUsuarioAdmin(currentUser) || await usuarioPertenece(currentUser.uid, savedCong.id);
+          if (savedMembership) {
+            activarCongregacion(savedCong, false);
+            return;
+          }
+          clearSavedCongId(currentUser.uid);
+        }
+
+        renderCongregationSelect(activeCongregation ? activeCongregation.id : savedId);
+        if (!activeCongregation) {
+          activeCongLabel.textContent = "Selecciona congregación";
+          congModal.classList.remove("hidden");
+        }
+      }, (err) => {
+        congError.textContent = "Error cargando congregaciones: " + err.message;
+        congError.classList.remove("hidden");
+      });
+    }
+
+    function actualizarVisibilidadPinEnModal() {
+      const chosen = congregationsList.find(c => c.id === congSelect.value);
+      const necesitaPin = Boolean(chosen?.requiereCodigo) && !esUsuarioAdmin(currentUser);
+      pinFieldBox.classList.toggle("hidden", !necesitaPin);
+      if (!necesitaPin) {
+        inputCongPin.value = "";
+      }
+    }
+
+    btnTogglePinVis.addEventListener("click", () => {
+      const esPassword = inputCongPin.type === "password";
+      inputCongPin.type = esPassword ? "text" : "password";
+      btnTogglePinVis.textContent = esPassword ? "Ocultar" : "Mostrar";
+    });
+
+    function renderCongregationSelect(selectedId = "") {
+      if (congregationsList.length === 0) {
+        congSelect.innerHTML = `<option value="">No hay congregaciones aún</option>`;
+        pinFieldBox.classList.add("hidden");
+        return;
+      }
+
+      congSelect.innerHTML = congregationsList.map(c => {
+        const lockText = c.requiereCodigo ? " 🔒" : "";
+        return `<option value="${escapeHtml(c.id)}" ${c.id === selectedId ? "selected" : ""}>${escapeHtml(c.nombre)}${lockText}</option>`;
+      }).join("");
+
+      actualizarVisibilidadPinEnModal();
+    }
+
+    congSelect.addEventListener("change", () => {
+      congError.classList.add("hidden");
+      adminPinStatus.classList.add("hidden");
+      const selected = congregationsList.find(c => c.id === congSelect.value);
+      adminPinValue.value = "";
+      adminPinValue.placeholder = selected?.requiereCodigo ? "Código configurado • escribe uno nuevo" : "Nuevo código (vacío = sin código)";
+      actualizarVisibilidadPinEnModal();
+    });
+
+    adminPinForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminPinStatus.classList.add("hidden");
+      if (!currentUser || !esUsuarioAdmin(currentUser)) {
+        congError.textContent = "Solo el administrador puede modificar códigos.";
+        congError.classList.remove("hidden");
+        return;
+      }
+      const selected = congregationsList.find(c => c.id === congSelect.value);
+      if (!selected) {
+        congError.textContent = "Selecciona una congregación primero.";
+        congError.classList.remove("hidden");
+        return;
+      }
+      const newPin = adminPinValue.value.trim();
+      try {
+        await setDoc(doc(db, "codigosCongregacion", selected.id), {
+          codigo: newPin,
+          actualizadoEn: serverTimestamp(),
+          actualizadoPor: currentUser.uid
+        });
+        await updateDoc(doc(db, "congregaciones", selected.id), { requiereCodigo: Boolean(newPin) });
+        selected.requiereCodigo = Boolean(newPin);
+        if (activeCongregation?.id === selected.id) {
+          activeCongregation = { ...selected };
+          congPinBadge.classList.toggle("hidden", !newPin);
+        }
+        adminPinValue.value = "";
+        adminPinStatus.textContent = newPin
+          ? "Código actualizado para esta congregación."
+          : "Código eliminado. La congregación quedó sin protección por código.";
+        adminPinStatus.classList.remove("hidden");
+        actualizarVisibilidadPinEnModal();
+        showToast("Código de congregación actualizado", "success");
+      } catch (err) {
+        congError.textContent = "No se pudo actualizar el código: " + err.message;
+        congError.classList.remove("hidden");
+      }
+    });
+
+    function activarCongregacion(cong, persist = true) {
+      if (!cong) return;
+      activeCongregation = cong;
+      if (persist) {
+        saveCongId(currentUser.uid, cong.id);
+      }
+      activeCongLabel.textContent = cong.nombre;
+      congPinBadge.classList.toggle("hidden", !cong.requiereCodigo);
+      modalCongSubtitle.textContent = `Congregación: ${cong.nombre}`;
+      inputCongPin.value = "";
+      inputCongPin.type = "password";
+      btnTogglePinVis.textContent = "Mostrar";
+      congModal.classList.add("hidden");
+
+      resetActiveSetlist(false);
+      iniciarEscuchaCancionesDeCongregacion(cong.id);
+      iniciarEscuchaSetlistsDeCongregacion(cong.id);
+    }
+
+    btnConfirmCong.addEventListener("click", async () => {
+      congError.classList.add("hidden");
+      const chosenId = congSelect.value;
+      const chosen = congregationsList.find(c => c.id === chosenId);
+      if (!chosen) {
+        congError.textContent = "Selecciona una congregación de la lista para entrar.";
+        congError.classList.remove("hidden");
+        return;
+      }
+      try {
+        if (!esUsuarioAdmin(currentUser)) {
+          const alreadyMember = await usuarioPertenece(currentUser.uid, chosen.id);
+          if (!alreadyMember) {
+            const enteredCode = chosen.requiereCodigo ? inputCongPin.value.trim() : "";
+            if (chosen.requiereCodigo && !enteredCode) {
+              congError.textContent = "Escribe el código de acceso de esta congregación.";
+              congError.classList.remove("hidden");
+              inputCongPin.focus();
+              return;
+            }
+            await validarCodigoYEntrar(chosen, enteredCode);
+          }
+        }
+        activarCongregacion(chosen, true);
+        showToast(`Conectado a ${chosen.nombre}`, "info");
+      } catch (err) {
+        congError.textContent = err.code === "permission-denied"
+          ? "Código incorrecto o no tienes permiso para entrar a esta congregación."
+          : "No se pudo validar el acceso: " + err.message;
+        congError.classList.remove("hidden");
+      }
+    });
+
+    newCongForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      congError.classList.add("hidden");
+
+      if (!currentUser || !esUsuarioAdmin(currentUser)) {
+        congError.textContent = "Solo el administrador puede crear congregaciones.";
+        congError.classList.remove("hidden");
+        return;
+      }
+
+      const nombre = inputNewCong.value.trim();
+      const pin = inputNewCongPin.value.trim();
+      if (!nombre) return;
+
+      const yaExiste = congregationsList.some(
+        c => normalizarTexto(c.nombre) === normalizarTexto(nombre)
+      );
+      if (yaExiste) {
+        congError.textContent = "Esa congregación ya existe en la lista.";
+        congError.classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const docRef = await addDoc(congregationsCollection, {
+          nombre,
+          nombreNormalizado: normalizarTexto(nombre),
+          requiereCodigo: Boolean(pin),
+          creadoPor: currentUser.uid,
+          creadoEn: serverTimestamp()
+        });
+        await setDoc(doc(db, "codigosCongregacion", docRef.id), {
+          codigo: pin,
+          actualizadoEn: serverTimestamp(),
+          actualizadoPor: currentUser.uid
+        });
+        const newCong = { id: docRef.id, nombre, requiereCodigo: Boolean(pin) };
+        inputNewCong.value = "";
+        inputNewCongPin.value = "";
+        activarCongregacion(newCong, true);
+        showToast(`Congregación "${nombre}" creada`, "success");
+      } catch (err) {
+        congError.textContent = "No se pudo crear la congregación: " + err.message;
+        congError.classList.remove("hidden");
+      }
+    });
+
+    btnDeleteCong.addEventListener("click", async () => {
+      congError.classList.add("hidden");
+      if (!currentUser || !esUsuarioAdmin(currentUser)) return;
+
+      const chosenId = congSelect.value;
+      const chosen = congregationsList.find(c => c.id === chosenId);
+      if (!chosen) return;
+
+      try {
+        await deleteDoc(doc(db, "congregaciones", chosen.id));
+        await deleteDoc(doc(db, "codigosCongregacion", chosen.id));
+        if (getSavedCongId(currentUser.uid) === chosen.id) {
+          clearSavedCongId(currentUser.uid);
+        }
+        if (activeCongregation && activeCongregation.id === chosen.id) {
+          activeCongregation = null;
+          activeCongLabel.textContent = "Selecciona congregación";
+          congPinBadge.classList.add("hidden");
+          allEntries = [];
+          savedSetlists = [];
+          renderSongs();
+          if (unsubscribeSongs) unsubscribeSongs();
+          if (unsubscribeSetlists) unsubscribeSetlists();
+        }
+        showToast(`Congregación "${chosen.nombre}" eliminada`, "info");
+      } catch (err) {
+        congError.textContent = "No se pudo eliminar: " + err.message;
+        congError.classList.remove("hidden");
+      }
+    });
+
+    btnChangeCong.addEventListener("click", () => {
+      renderCongregationSelect(activeCongregation ? activeCongregation.id : "");
+      congError.classList.add("hidden");
+      congModal.classList.remove("hidden");
+    });
+
+    // --- Escuchar canciones SOLO de la congregación activa ---
+    function iniciarEscuchaCancionesDeCongregacion(congId) {
+      if (unsubscribeSongs) unsubscribeSongs();
+      allEntries = [];
+      renderSongs();
+
+      const q = query(songsCollection, where("congregacionId", "==", congId));
+
+      unsubscribeSongs = onSnapshot(q, (snapshot) => {
+        allEntries = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        updateSongAutocomplete();
+        renderSongs();
+      }, (err) => {
+        console.error("Error leyendo canciones:", err);
+      });
+    }
+
+    // --- Escuchar setlists guardados de la congregación activa ---
+    function iniciarEscuchaSetlistsDeCongregacion(congId) {
+      if (unsubscribeSetlists) unsubscribeSetlists();
+      savedSetlists = [];
+      renderSavedSetlists();
+
+      const q = query(setlistsCollection, where("congregacionId", "==", congId));
+
+      unsubscribeSetlists = onSnapshot(q, (snapshot) => {
+        savedSetlists = snapshot.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => {
+            const ta = a.actualizadoEn?.seconds || a.creadoEn?.seconds || 0;
+            const tb = b.actualizadoEn?.seconds || b.creadoEn?.seconds || 0;
+            return tb - ta;
+          });
+        savedSetlistsCounter.textContent = `${savedSetlists.length} ${savedSetlists.length === 1 ? "setlist" : "setlists"}`;
+        savedSetlistsPill.textContent = savedSetlists.length;
+        renderSavedSetlists();
+      }, (err) => {
+        console.error("Error leyendo setlists:", err);
+      });
+    }
+
+    function updateSongAutocomplete() {
+      const uniqueTitles = Array.from(new Set(allEntries.map(e => e.cancion).filter(Boolean))).sort();
+      existingSongsDatalist.innerHTML = uniqueTitles.map(title => `<option value="${escapeHtml(title)}"></option>`).join("");
+    }
+
+    // --- Atajos de teclado ( "/" para buscar, "Escape" para cerrar modales) ---
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!stageModal.classList.contains("hidden")) stageModal.classList.add("hidden");
+        if (!songModal.classList.contains("hidden")) closeSongModal();
+        if (!congModal.classList.contains("hidden") && activeCongregation) congModal.classList.add("hidden");
+      }
+      if (e.key === "/" && !appScreen.classList.contains("hidden") && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault();
+        switchMainTab("library");
+        searchInput.focus();
+      }
+    });
+
+    // Cerrar modales al hacer clic en el fondo oscuro
+    songModal.addEventListener("click", (e) => { if (e.target === songModal) closeSongModal(); });
+    congModal.addEventListener("click", (e) => { if (e.target === congModal && activeCongregation) congModal.classList.add("hidden"); });
+
+    // --- Búsqueda y filtros ---
+    searchInput.addEventListener("input", () => {
+      clearSearchBtn.classList.toggle("hidden", searchInput.value.trim() === "");
+      renderSongs();
+    });
+
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearSearchBtn.classList.add("hidden");
+      renderSongs();
+      searchInput.focus();
+    });
+
+    filterAllBtn.addEventListener("click", () => {
+      filterMode = "all";
+      filterAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-white shadow-sm transition";
+      filterMineBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition";
+      renderSongs();
+    });
+
+    filterMineBtn.addEventListener("click", () => {
+      filterMode = "mine";
+      filterMineBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-zinc-800 text-white shadow-sm transition";
+      filterAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-400 hover:text-white transition";
+      renderSongs();
+    });
+
+    // Filtro rápido por Tonalidad (Key chips)
+    document.getElementById("key-filter-bar").addEventListener("click", (e) => {
+      const chip = e.target.closest(".key-chip");
+      if (!chip) return;
+      keyFilter = chip.dataset.keyFilter;
+      document.querySelectorAll(".key-chip").forEach(c => {
+        const isActive = c === chip;
+        c.className = isActive
+          ? "key-chip active px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-violet-500/20 text-violet-200 border border-violet-400/40 shrink-0 transition"
+          : "key-chip px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 shrink-0 transition";
+      });
+      renderSongs();
+    });
+
+    // --- Modal de canción ---
+    function openSongModal(entry = null, prefillSongName = "") {
+      if (!activeCongregation) {
+        congModal.classList.remove("hidden");
+        return;
+      }
+
+      songError.classList.add("hidden");
+      modalCongSubtitle.textContent = `Congregación: ${activeCongregation.nombre}`;
+
+      if (entry) {
+        modalTitle.textContent = "Editar tono de canción";
+        editDocId.value = entry.id;
+        inputSong.value = entry.cancion || "";
+        inputKey.value = entry.tono || "";
+        inputSinger.value = entry.cantante || "";
+        inputNotes.value = entry.notas || "";
+      } else {
+        modalTitle.textContent = "Registrar tono de canción";
+        editDocId.value = "";
+        songForm.reset();
+        if (prefillSongName) inputSong.value = prefillSongName;
+        inputSinger.value = getCurrentSingerName();
+      }
+
+      songModal.classList.remove("hidden");
+      setTimeout(() => (prefillSongName ? inputKey.focus() : inputSong.focus()), 50);
+    }
+
+    function closeSongModal() {
+      songModal.classList.add("hidden");
+      songForm.reset();
+      editDocId.value = "";
+    }
+
+    btnOpenModal.addEventListener("click", () => openSongModal(null));
+    btnCloseModal.addEventListener("click", closeSongModal);
+    btnCancelModal.addEventListener("click", closeSongModal);
+
+    document.querySelectorAll("#quick-keys button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        inputKey.value = btn.dataset.key;
+        inputKey.focus();
+      });
+    });
+
+    songForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      songError.classList.add("hidden");
+
+      if (!currentUser || !activeCongregation) {
+        songError.textContent = "Selecciona una congregación primero.";
+        songError.classList.remove("hidden");
+        return;
+      }
+
+      const cancion = inputSong.value.trim();
+      const tono = inputKey.value.trim();
+      const cantante = inputSinger.value.trim();
+      const notas = inputNotes.value.trim();
+
+      if (!cancion || !tono || !cantante) {
+        songError.textContent = "Completa canción, tono y cantante.";
+        songError.classList.remove("hidden");
+        return;
+      }
+
+      const payload = {
+        cancion,
+        cancionNormalizada: normalizarTexto(cancion),
+        tono,
+        cantante,
+        cantanteNormalizado: normalizarTexto(cantante),
+        notas,
+        congregacionId: activeCongregation.id,
+        congregacionNombre: activeCongregation.nombre,
+        actualizadoEn: serverTimestamp()
+      };
+
+      try {
+        if (editDocId.value) {
+          await updateDoc(doc(db, "canciones", editDocId.value), payload);
+          showToast(`Tono de "${cancion}" actualizado`, "success");
+        } else {
+          await addDoc(songsCollection, {
+            ...payload,
+            creadoPor: currentUser.uid,
+            creadoEn: serverTimestamp()
+          });
+          showToast(`"${cancion}" (${tono}) agregada`, "success");
+        }
+        closeSongModal();
+      } catch (err) {
+        songError.textContent = "No se pudo guardar: " + err.message;
+        songError.classList.remove("hidden");
+      }
+    });
+
+    // --- Renderizado agrupado por canción ---
+    function renderSongs() {
+      const term = normalizarTexto(searchInput.value);
+
+      const filtered = allEntries.filter(item => {
+        if (filterMode === "mine") {
+          const isOwnerUid = currentUser && item.creadoPor === currentUser.uid;
+          const isSameSinger = normalizarTexto(item.cantante) === normalizarTexto(getCurrentSingerName());
+          if (!isOwnerUid && !isSameSinger) return false;
+        }
+
+        if (!matchesKeyFilter(item.tono, keyFilter)) return false;
+
+        if (!term) return true;
+        return (
+          normalizarTexto(item.cancion).includes(term) ||
+          normalizarTexto(item.cantante).includes(term) ||
+          normalizarTexto(item.tono).includes(term) ||
+          normalizarTexto(item.notas).includes(term)
+        );
+      });
+
+      const groupsMap = new Map();
+      filtered.forEach(item => {
+        const key = normalizarTexto(item.cancion) || "sin-titulo";
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, {
+            titulo: item.cancion,
+            items: []
+          });
+        }
+        groupsMap.get(key).items.push(item);
+      });
+
+      const groups = Array.from(groupsMap.values()).sort((a, b) =>
+        a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" })
+      );
+
+      songCounter.textContent = `${groups.length} ${groups.length === 1 ? "canción" : "canciones"}`;
+      toneCounter.textContent = `${filtered.length} ${filtered.length === 1 ? "tono" : "tonos"}`;
+
+      if (groups.length === 0) {
+        songsContainer.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      songsContainer.innerHTML = groups.map(group => {
+        const cardsHtml = group.items.map(item => {
+          const canModify = currentUser && (!item.creadoPor || item.creadoPor === currentUser.uid || esUsuarioAdmin(currentUser));
+          const inSetlist = activeSetlist.items.some(s => s.entryId === item.id);
+
+          return `
+            <div class="bg-stage-950/85 hover:bg-stage-950 border border-zinc-800/90 hover:border-violet-500/30 rounded-2xl p-3 flex flex-col justify-between gap-2.5 transition">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-sm text-white truncate">${escapeHtml(item.cantante)}</span>
+                    <span class="px-2.5 py-0.5 text-xs font-mono font-extrabold bg-violet-500/20 text-violet-200 border border-violet-400/35 rounded-lg shadow-sm">
+                      ${escapeHtml(item.tono)}
+                    </span>
+                  </div>
+                  ${item.notas ? `<p class="text-xs text-zinc-400 mt-1.5 break-words leading-relaxed">${escapeHtml(item.notas)}</p>` : ""}
+                </div>
+
+                ${canModify ? `
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button data-action="edit" data-id="${escapeHtml(item.id)}" title="Editar tono"
+                      class="p-1.5 text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-lg transition">
+                      ✎
+                    </button>
+                    <button data-action="delete" data-id="${escapeHtml(item.id)}" title="Borrar tono"
+                      class="p-1.5 text-xs text-zinc-400 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition">
+                      ✕
+                    </button>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-800/70">
+                <button data-action="copy-tone" data-id="${escapeHtml(item.id)}" type="button"
+                  class="text-[11px] font-semibold text-zinc-400 hover:text-zinc-200 flex items-center gap-1 transition">
+                  <span>📋</span> Copiar
+                </button>
+                <button data-action="add-to-setlist" data-id="${escapeHtml(item.id)}" type="button"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${inSetlist
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                    : "bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30"} transition">
+                  ${inSetlist ? "✓ En Setlist" : "+ Al Setlist"}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="glass-card rounded-3xl p-4 sm:p-5 space-y-3.5 flex flex-col justify-between">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0">
+                  <h3 class="font-extrabold text-base sm:text-lg text-white leading-snug">${escapeHtml(group.titulo)}</h3>
+                  <span class="inline-block mt-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-zinc-800/90 text-zinc-400 rounded-md">
+                    ${group.items.length} ${group.items.length === 1 ? "tono registrado" : "tonos registrados"}
+                  </span>
+                </div>
+                <button data-action="add-tone" data-song="${escapeHtml(group.titulo)}" type="button"
+                  class="px-3 py-1.5 text-xs font-bold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30 rounded-xl transition shrink-0">
+                  + Mi tono
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 gap-2.5">
+                ${cardsHtml}
+              </div>
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    songsContainer.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+
+      if (action === "add-tone") {
+        openSongModal(null, btn.dataset.song || "");
+        return;
+      }
+
+      const id = btn.dataset.id;
+      const entry = allEntries.find(x => x.id === id);
+      if (!entry) return;
+
+      if (action === "edit") {
+        openSongModal(entry);
+      } else if (action === "delete") {
+        try {
+          await deleteDoc(doc(db, "canciones", id));
+          showToast(`Tono de ${entry.cantante} eliminado`, "info");
+        } catch (err) {
+          showToast("No se pudo borrar: " + err.message, "error");
+        }
+      } else if (action === "copy-tone") {
+        const text = `🎵 ${entry.cancion} — Tono: ${entry.tono} (${entry.cantante})${entry.notas ? ` • ${entry.notas}` : ""}`;
+        copyToClipboard(text, "Tono copiado para compartir");
+      } else if (action === "add-to-setlist") {
+        addEntryToSetlist(entry);
+      }
+    });
+
+    // =========================================================
+    // LÓGICA DEL CONSTRUCTOR DE SETLISTS Y MODO ESCENARIO
+    // =========================================================
+    function addEntryToSetlist(entry) {
+      activeSetlist.items.push({
+        uid: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+        entryId: entry.id,
+        cancion: entry.cancion,
+        tono: entry.tono,
+        cantante: entry.cantante,
+        notas: entry.notas || ""
+      });
+      renderSetlistUI();
+      renderSongs();
+      showToast(`"${entry.cancion}" (${entry.tono}) añadida al setlist`, "success");
+    }
+
+    function moveSetlistItem(index, direction) {
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= activeSetlist.items.length) return;
+      const temp = activeSetlist.items[index];
+      activeSetlist.items[index] = activeSetlist.items[newIndex];
+      activeSetlist.items[newIndex] = temp;
+      renderSetlistUI();
+    }
+
+    function removeSetlistItem(index) {
+      activeSetlist.items.splice(index, 1);
+      renderSetlistUI();
+      renderSongs();
+    }
+
+    function resetActiveSetlist(notify = true) {
+      activeSetlist = { id: null, nombre: "", nota: "", items: [] };
+      miniSetlistName.value = "";
+      fullSetlistName.value = "";
+      fullSetlistNote.value = "";
+      renderSetlistUI();
+      renderSongs();
+      if (notify) showToast("Nuevo setlist listo para armar", "info");
+    }
+
+    // Sincronizar inputs de nombre entre panel lateral y pestaña completa
+    miniSetlistName.addEventListener("input", () => {
+      activeSetlist.nombre = miniSetlistName.value;
+      fullSetlistName.value = miniSetlistName.value;
+    });
+    fullSetlistName.addEventListener("input", () => {
+      activeSetlist.nombre = fullSetlistName.value;
+      miniSetlistName.value = fullSetlistName.value;
+    });
+    fullSetlistNote.addEventListener("input", () => {
+      activeSetlist.nota = fullSetlistNote.value;
+    });
+
+    function renderSetlistUI() {
+      setlistCountBadge.textContent = activeSetlist.items.length;
+
+      // Render panel lateral compacto
+      if (activeSetlist.items.length === 0) {
+        miniSetlistItems.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl border border-dashed border-zinc-800 bg-stage-950/40">
+            <p class="text-xs font-semibold text-zinc-400">Tu setlist está vacío</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Pulsa <span class="text-violet-300 font-bold">+ Al Setlist</span> en cualquier canción para agregarla aquí.</p>
+          </div>
+        `;
+        fullSetlistItems.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl border border-dashed border-zinc-800 bg-stage-950/40">
+            <p class="text-sm font-bold text-zinc-300">No hay canciones en este setlist todavía</p>
+            <p class="text-xs text-zinc-500 mt-1">Ve a la Biblioteca de Tonos y agrega canciones con sus respectivos cantantes.</p>
+          </div>
+        `;
+        return;
+      }
+
+      miniSetlistItems.innerHTML = activeSetlist.items.map((item, idx) => `
+        <div class="bg-stage-950/90 border border-zinc-800/90 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-300 font-mono font-extrabold text-xs flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">${escapeHtml(item.cancion)}</p>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[11px] font-mono font-bold text-violet-300">${escapeHtml(item.tono)}</span>
+                <span class="text-zinc-600 text-[10px]">•</span>
+                <span class="text-[11px] text-zinc-400 truncate">${escapeHtml(item.cantante)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button data-setlist-act="up" data-idx="${idx}" type="button" ${idx === 0 ? "disabled" : ""}
+              class="p-1 text-xs text-zinc-400 hover:text-white disabled:opacity-25 rounded transition">↑</button>
+            <button data-setlist-act="down" data-idx="${idx}" type="button" ${idx === activeSetlist.items.length - 1 ? "disabled" : ""}
+              class="p-1 text-xs text-zinc-400 hover:text-white disabled:opacity-25 rounded transition">↓</button>
+            <button data-setlist-act="del" data-idx="${idx}" type="button"
+              class="p-1 text-xs text-zinc-400 hover:text-red-400 rounded transition">✕</button>
+          </div>
+        </div>
+      `).join("");
+
+      fullSetlistItems.innerHTML = activeSetlist.items.map((item, idx) => `
+        <div class="bg-stage-950/90 border border-zinc-800 hover:border-violet-500/30 rounded-2xl p-3.5 flex items-center justify-between gap-3 transition">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-violet-500/20 border border-violet-400/30 text-violet-200 font-mono font-black text-sm flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h4 class="font-extrabold text-sm sm:text-base text-white truncate">${escapeHtml(item.cancion)}</h4>
+                <span class="px-2.5 py-0.5 text-xs font-mono font-extrabold bg-violet-500/20 text-violet-200 border border-violet-400/35 rounded-lg">
+                  ${escapeHtml(item.tono)}
+                </span>
+              </div>
+              <p class="text-xs text-zinc-400 mt-0.5">
+                Cantante: <span class="text-zinc-200 font-semibold">${escapeHtml(item.cantante)}</span>
+                ${item.notas ? ` • <span class="italic text-zinc-500">${escapeHtml(item.notas)}</span>` : ""}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-setlist-act="up" data-idx="${idx}" type="button" ${idx === 0 ? "disabled" : ""}
+              class="p-2 text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 disabled:opacity-25 rounded-xl border border-zinc-800 transition">↑</button>
+            <button data-setlist-act="down" data-idx="${idx}" type="button" ${idx === activeSetlist.items.length - 1 ? "disabled" : ""}
+              class="p-2 text-xs font-bold bg-zinc-900 hover:bg-zinc-800 text-zinc-300 disabled:opacity-25 rounded-xl border border-zinc-800 transition">↓</button>
+            <button data-setlist-act="del" data-idx="${idx}" type="button"
+              class="p-2 text-xs font-bold bg-red-500/10 hover:bg-red-500/20 text-red-300 rounded-xl border border-red-500/20 transition">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Delegación de eventos para mover/eliminar items del setlist
+    [miniSetlistItems, fullSetlistItems].forEach(container => {
+      container.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-setlist-act]");
+        if (!btn) return;
+        const act = btn.dataset.setlistAct;
+        const idx = Number(btn.dataset.idx);
+        if (act === "up") moveSetlistItem(idx, -1);
+        if (act === "down") moveSetlistItem(idx, 1);
+        if (act === "del") removeSetlistItem(idx);
+      });
+    });
+
+    // Guardar Setlist en Firestore
+    async function saveCurrentSetlistToFirestore() {
+      if (!currentUser || !activeCongregation) return;
+      if (activeSetlist.items.length === 0) {
+        showToast("Agrega al menos una canción antes de guardar", "error");
+        return;
+      }
+      const nombre = (activeSetlist.nombre || "").trim() || `Servicio ${new Date().toLocaleDateString("es-CO")}`;
+      const payload = {
+        nombre,
+        nota: (activeSetlist.nota || "").trim(),
+        items: activeSetlist.items,
+        congregacionId: activeCongregation.id,
+        congregacionNombre: activeCongregation.nombre,
+        creadoPor: currentUser.uid,
+        creadoPorNombre: getCurrentSingerName(),
+        actualizadoEn: serverTimestamp()
+      };
+
+      try {
+        if (activeSetlist.id) {
+          await updateDoc(doc(db, "setlists", activeSetlist.id), payload);
+          showToast(`Setlist "${nombre}" actualizado`, "success");
+        } else {
+          const docRef = await addDoc(setlistsCollection, {
+            ...payload,
+            creadoEn: serverTimestamp()
+          });
+          activeSetlist.id = docRef.id;
+          activeSetlist.nombre = nombre;
+          miniSetlistName.value = nombre;
+          fullSetlistName.value = nombre;
+          showToast(`Setlist "${nombre}" guardado en la nube`, "success");
+        }
+      } catch (err) {
+        showToast("Error guardando setlist: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("btn-save-setlist-mini").addEventListener("click", saveCurrentSetlistToFirestore);
+    document.getElementById("btn-save-setlist-full").addEventListener("click", saveCurrentSetlistToFirestore);
+    document.getElementById("btn-clear-setlist-mini").addEventListener("click", () => resetActiveSetlist(true));
+    document.getElementById("btn-new-setlist").addEventListener("click", () => resetActiveSetlist(true));
+
+    // Renderizar lista de Setlists Guardados
+    function renderSavedSetlists() {
+      if (savedSetlists.length === 0) {
+        savedSetlistsList.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl border border-dashed border-zinc-800 bg-stage-950/40">
+            <p class="text-xs font-bold text-zinc-300">Aún no hay setlists guardados</p>
+            <p class="text-[11px] text-zinc-500 mt-1">Arma tu lista y guárdala para que todo el equipo de música la vea.</p>
+          </div>
+        `;
+        return;
+      }
+
+      savedSetlistsList.innerHTML = savedSetlists.map(sl => {
+        const count = Array.isArray(sl.items) ? sl.items.length : 0;
+        const isLoaded = activeSetlist.id === sl.id;
+        return `
+          <div class="bg-stage-950/90 border ${isLoaded ? "border-violet-400/50" : "border-zinc-800/90"} rounded-2xl p-4 space-y-3 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h4 class="font-extrabold text-sm text-white truncate">${escapeHtml(sl.nombre)}</h4>
+                  ${isLoaded ? `<span class="px-2 py-0.5 text-[10px] font-bold bg-violet-500/20 text-violet-200 rounded-full">Activo</span>` : ""}
+                </div>
+                <p class="text-[11px] text-zinc-400 mt-0.5">
+                  ${count} ${count === 1 ? "canción" : "canciones"} • Por ${escapeHtml(sl.creadoPorNombre || "Equipo")}
+                </p>
+                ${sl.nota ? `<p class="text-[11px] text-zinc-500 italic mt-1">${escapeHtml(sl.nota)}</p>` : ""}
+              </div>
+              <button data-saved-act="delete" data-id="${escapeHtml(sl.id)}" type="button" title="Eliminar setlist"
+                class="p-1.5 text-xs text-zinc-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition">✕</button>
+            </div>
+
+            <div class="flex items-center gap-2 pt-2 border-t border-zinc-800/70">
+              <button data-saved-act="load" data-id="${escapeHtml(sl.id)}" type="button"
+                class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold bg-violet-500/15 hover:bg-violet-500/25 text-violet-200 border border-violet-400/30 transition">
+                Cargar y Editar
+              </button>
+              <button data-saved-act="stage" data-id="${escapeHtml(sl.id)}" type="button"
+                class="py-1.5 px-3 rounded-xl text-xs font-bold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                ⚡ Escenario
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    savedSetlistsList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-saved-act]");
+      if (!btn) return;
+      const act = btn.dataset.savedAct;
+      const sl = savedSetlists.find(x => x.id === btn.dataset.id);
+      if (!sl) return;
+
+      if (act === "load" || act === "stage") {
+        activeSetlist = {
+          id: sl.id,
+          nombre: sl.nombre || "",
+          nota: sl.nota || "",
+          items: Array.isArray(sl.items) ? [...sl.items] : []
+        };
+        miniSetlistName.value = activeSetlist.nombre;
+        fullSetlistName.value = activeSetlist.nombre;
+        fullSetlistNote.value = activeSetlist.nota;
+        renderSetlistUI();
+        renderSavedSetlists();
+        renderSongs();
+        if (act === "stage") {
+          openStageMode();
+        } else {
+          showToast(`Setlist "${sl.nombre}" cargado`, "info");
+        }
+      } else if (act === "delete") {
+        try {
+          await deleteDoc(doc(db, "setlists", sl.id));
+          if (activeSetlist.id === sl.id) resetActiveSetlist(false);
+          showToast("Setlist eliminado", "info");
+        } catch (err) {
+          showToast("No se pudo eliminar: " + err.message, "error");
+        }
+      }
+    });
+
+    // --- Formatear Setlist para WhatsApp ---
+    function formatSetlistForWhatsApp() {
+      const title = (activeSetlist.nombre || "").trim() || "Setlist del Servicio";
+      const cong = activeCongregation ? activeCongregation.nombre : "TonoList";
+      let text = `🎶 *${title.toUpperCase()}* — _${cong}_\n`;
+      if (activeSetlist.nota) text += `📌 ${activeSetlist.nota}\n`;
+      text += `\n`;
+      activeSetlist.items.forEach((item, i) => {
+        text += `${i + 1}. *${item.cancion}* — Tono: *[${item.tono}]* (${item.cantante})\n`;
+        if (item.notas) text += `   ↳ _${item.notas}_\n`;
+      });
+      return text.trim();
+    }
+
+    function handleCopySetlist() {
+      if (activeSetlist.items.length === 0) {
+        showToast("El setlist está vacío", "error");
+        return;
+      }
+      copyToClipboard(formatSetlistForWhatsApp(), "Setlist formateado copiado para WhatsApp");
+    }
+
+    document.getElementById("btn-copy-whatsapp-mini").addEventListener("click", handleCopySetlist);
+    document.getElementById("btn-copy-whatsapp-full").addEventListener("click", handleCopySetlist);
+    document.getElementById("btn-stage-copy").addEventListener("click", handleCopySetlist);
+
+    // --- Modo Escenario / En Vivo (Stage View) ---
+    function openStageMode() {
+      if (activeSetlist.items.length === 0) {
+        showToast("Agrega canciones al setlist para abrir Modo Escenario", "error");
+        return;
+      }
+      stageTitle.textContent = (activeSetlist.nombre || "").trim() || "Repertorio del Servicio";
+      stageSubtitle.textContent = `${activeCongregation?.nombre || ""} ${activeSetlist.nota ? "• " + activeSetlist.nota : ""}`;
+
+      stageCardsContainer.innerHTML = activeSetlist.items.map((item, idx) => `
+        <div class="bg-zinc-950/95 border-2 border-violet-500/30 rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xl">
+          <div class="flex items-start sm:items-center gap-4 min-w-0">
+            <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-violet-500 text-zinc-950 font-mono font-black text-2xl sm:text-3xl flex items-center justify-center shrink-0">
+              ${idx + 1}
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight leading-tight">${escapeHtml(item.cancion)}</h3>
+              <p class="text-sm sm:text-base text-zinc-300 mt-1">
+                Voz: <span class="font-bold text-white">${escapeHtml(item.cantante)}</span>
+              </p>
+              ${item.notas ? `<p class="text-xs sm:text-sm text-amber-300/90 font-medium mt-1.5 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-xl inline-block">💡 ${escapeHtml(item.notas)}</p>` : ""}
+            </div>
+          </div>
+
+          <div class="sm:text-right shrink-0 self-start sm:self-center">
+            <span class="block text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-1">TONALIDAD</span>
+            <span class="inline-block px-5 py-2.5 rounded-2xl bg-violet-500/20 border-2 border-violet-400 text-violet-200 font-mono font-black text-2xl sm:text-3xl shadow-lg shadow-violet-500/10">
+              ${escapeHtml(item.tono)}
+            </span>
+          </div>
+        </div>
+      `).join("");
+
+      stageModal.classList.remove("hidden");
+    }
+
+    document.getElementById("btn-open-stage-mini").addEventListener("click", openStageMode);
+    document.getElementById("btn-open-stage-full").addEventListener("click", openStageMode);
+    document.getElementById("btn-close-stage").addEventListener("click", () => stageModal.classList.add("hidden"));
+  </script>
+</body>
+</html>
