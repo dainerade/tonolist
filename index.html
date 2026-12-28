@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TonoList Pro — Repertorio, Armonía y Dirección en Vivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: {
+              950: '#060607',
+              900: '#09090B',
+              850: '#0D0D10',
+              800: '#111114',
+              750: '#16161A',
+              700: '#1E1E24',
+            },
+            gold: {
+              100: '#F8ECD1',
+              200: '#EDD5A2',
+              300: '#E2BE74',
+              400: '#D4AC5D',
+              500: '#C89B4B',
+              600: '#9E7630',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #09090B;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-hover: rgba(255, 255, 255, 0.14);
+      --gold-glow: rgba(226, 190, 116, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: #F4F4F6;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Fine film-grain overlay for editorial studio texture */
+    .film-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Custom ultra-thin scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(226, 190, 116, 0.45); }
+
+    /* Atmospheric stage background for View 1 */
+    .stage-atmosphere {
+      background-color: #070709;
+      background-image:
+        radial-gradient(ellipse 90% 60% at 15% 10%, rgba(226, 190, 116, 0.14) 0%, transparent 55%),
+        radial-gradient(ellipse 65% 55% at 85% 20%, rgba(56, 189, 248, 0.09) 0%, transparent 58%),
+        radial-gradient(ellipse 70% 50% at 50% 95%, rgba(16, 185, 129, 0.06) 0%, transparent 60%),
+        linear-gradient(125deg, rgba(9, 9, 11, 0.65) 0%, rgba(9, 9, 11, 0.88) 60%, rgba(9, 9, 11, 0.98) 100%);
+    }
+
+    /* Subtle diagonal spotlight beam */
+    .spotlight-beam {
+      position: absolute;
+      inset: -20% -10%;
+      pointer-events: none;
+      background:
+        conic-gradient(from 140deg at 22% -8%, transparent 0deg, rgba(226, 190, 116, 0.08) 16deg, transparent 36deg),
+        conic-gradient(from 195deg at 78% -12%, transparent 0deg, rgba(16, 185, 129, 0.05) 14deg, transparent 30deg);
+      filter: blur(28px);
+    }
+
+    /* Subtle editorial vignette */
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(6, 6, 7, 0.78) 100%);
+    }
+
+    /* Brushed champagne gold button */
+    .btn-gold {
+      background: linear-gradient(135deg, #EDD5A2 0%, #E2BE74 48%, #C89B4B 100%);
+      color: #110D06;
+      font-weight: 600;
+      border: 1px solid rgba(255, 248, 230, 0.45);
+      box-shadow: 0 10px 28px -8px rgba(226, 190, 116, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px -8px rgba(226, 190, 116, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+    .btn-gold:active { transform: translateY(0) scale(0.99); }
+
+    /* Elevated editorial glass card */
+    .glass-card {
+      background: linear-gradient(180deg, rgba(22, 22, 26, 0.78) 0%, rgba(14, 14, 17, 0.88) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Inputs */
+    .studio-input {
+      background: rgba(11, 11, 14, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #F4F4F6;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .studio-input::placeholder { color: #5C5C64; }
+    .studio-input:hover { border-color: rgba(255, 255, 255, 0.15); }
+    .studio-input:focus {
+      outline: none;
+      background: #0F0F12;
+      border-color: rgba(226, 190, 116, 0.65);
+      box-shadow: 0 0 0 3px rgba(226, 190, 116, 0.12);
+    }
+
+    /* Tab underline indicator */
+    .nav-tab {
+      position: relative;
+      padding: 0.85rem 0.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #8A8A93;
+      white-space: nowrap;
+      transition: color 0.18s ease;
+    }
+    .nav-tab:hover { color: #F4F4F6; }
+    .nav-tab::after {
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: -1px;
+      height: 1.5px;
+      background: linear-gradient(90deg, #E2BE74, #C89B4B);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+      border-radius: 999px;
+    }
+    .nav-tab.is-active { color: #F4F4F6; font-weight: 600; }
+    .nav-tab.is-active::after { transform: scaleX(1); }
+
+    /* Hero banner warm studio glow */
+    .hero-card {
+      background:
+        radial-gradient(ellipse 55% 120% at 88% 45%, rgba(226, 190, 116, 0.14) 0%, rgba(200, 155, 75, 0.04) 45%, transparent 75%),
+        linear-gradient(180deg, #131317 0%, #0D0D10 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 28px 64px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Smooth view transitions */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.9); }
+    }
+    .live-dot { animation: pulseDot 2.2s ease-in-out infinite; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Chord line styling */
+    .chord-token {
+      font-family: 'JetBrains Mono', monospace;
+      color: #E2BE74;
+      font-size: 0.78em;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+  </style>
+
+<style id="tonolist-login-redesign">
+  .login-shell{min-height:100vh;overflow:hidden;background:#080b12;color:#f7f7fb;position:relative;isolation:isolate}
+  .login-shell:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 13% 12%,rgba(45,91,132,.28),transparent 38%),radial-gradient(ellipse at 90% 88%,rgba(183,142,72,.13),transparent 34%),linear-gradient(135deg,#090d16 0%,#0c111c 52%,#090b11 100%)}
+  .login-orb{position:absolute;border-radius:50%;filter:blur(2px);pointer-events:none;z-index:-1}
+  .login-orb-one{width:420px;height:420px;left:-220px;top:34%;background:radial-gradient(circle,rgba(61,126,170,.14),transparent 68%)}
+  .login-orb-two{width:500px;height:500px;right:-250px;bottom:-240px;background:radial-gradient(circle,rgba(211,171,100,.12),transparent 68%)}
+  .login-layout{width:min(1440px,100%);min-height:100vh;margin:auto;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(430px,.92fr);position:relative}
+  .login-showcase{padding:42px clamp(32px,6vw,92px) 30px;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;border-right:1px solid rgba(255,255,255,.07);background:linear-gradient(145deg,rgba(18,29,43,.52),rgba(10,14,22,.22))}
+  .login-brand{display:flex;align-items:center;gap:13px}
+  .brand-mark{width:44px;height:44px;border-radius:15px;background:linear-gradient(145deg,#f0d49a,#b9873f);display:grid;place-items:center;color:#17130d;box-shadow:0 9px 30px rgba(202,157,82,.22);flex:none}
+  .brand-mark svg{width:23px;height:23px}
+  .brand-name{font-family:'Instrument Serif',Georgia,serif;font-size:27px;letter-spacing:-.7px;color:#fff;line-height:1}
+  .brand-name span{color:#e5bf78;font-style:italic}
+  .brand-caption{font-size:9px;letter-spacing:2.8px;color:#8190a2;margin-top:6px;font-weight:700}
+  .showcase-copy{margin:auto 0 28px;max-width:650px;padding-top:50px}
+  .eyebrow{font-size:10px;font-weight:700;letter-spacing:2.2px;color:#d9b875;display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .eyebrow-line{height:1px;width:27px;background:#d9b875}
+  .showcase-copy h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(48px,5.2vw,76px);letter-spacing:-1.5px;line-height:.99;margin:0;color:#f7f5ef}
+  .showcase-copy h1 em{color:#dfbd7c;font-weight:400}
+  .showcase-copy p{font-size:14px;line-height:1.9;color:#9ca9b8;max-width:490px;margin:22px 0 0}
+  .preview-panel{max-width:490px;border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:20px 22px 14px;background:linear-gradient(145deg,rgba(27,39,54,.88),rgba(13,19,29,.88));box-shadow:0 24px 70px rgba(0,0,0,.25);backdrop-filter:blur(18px)}
+  .preview-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:15px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .preview-top>div{display:flex;align-items:center;gap:9px}
+  .live-indicator{width:7px;height:7px;border-radius:50%;background:#5bd4a0;box-shadow:0 0 12px #5bd4a0}
+  .preview-label,.preview-date{font-size:9px;letter-spacing:1.5px;font-weight:700;color:#aab6c4}
+  .preview-date{color:#d9b875}
+  .preview-song{display:flex;align-items:center;gap:14px;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+  .song-number{font:11px 'JetBrains Mono',monospace;color:#748397}
+  .song-info{display:flex;flex-direction:column;gap:5px;flex:1}
+  .song-info strong{font-size:12px;font-weight:600;color:#f2f3f6}
+  .song-info small{font-size:8px;letter-spacing:1.2px;color:#7f8b9b}
+  .song-key{min-width:31px;text-align:center;padding:6px 7px;border:1px solid rgba(223,189,124,.28);border-radius:8px;color:#e6c987;background:rgba(223,189,124,.09);font:600 11px 'JetBrains Mono',monospace}
+  .preview-footer{padding-top:13px;color:#8b99a9;font-size:10px}.preview-footer span{color:#dfbd7c;margin-right:7px}
+  .feature-row{display:flex;gap:clamp(18px,3vw,42px);margin-top:30px}
+  .feature-item{display:flex;align-items:center;gap:10px}
+  .feature-icon{width:31px;height:31px;border:1px solid rgba(222,190,128,.24);border-radius:10px;display:grid;place-items:center;color:#e1c17f;background:rgba(222,190,128,.07);font-size:16px}
+  .feature-item b,.feature-item small{display:block}.feature-item b{font-size:10px;color:#dfe4eb;font-weight:600}.feature-item small{font-size:9px;color:#7f8c9c;margin-top:3px}
+  .showcase-bottom{display:flex;justify-content:space-between;margin-top:34px;padding-top:17px;border-top:1px solid rgba(255,255,255,.07);font-size:8px;letter-spacing:1.8px;color:#657487;font-weight:700}
+  .login-form-side{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:54px clamp(26px,5vw,76px) 25px;min-height:100vh}
+  .auth-card{width:100%;max-width:410px}
+  .auth-heading{margin-bottom:30px}
+  .auth-kicker{font-size:9px;letter-spacing:2px;color:#d8b875;font-weight:700;display:flex;align-items:center;gap:9px;margin-bottom:18px}
+  .auth-kicker-dot{width:6px;height:6px;background:#d8b875;border-radius:50%;box-shadow:0 0 10px rgba(216,184,117,.7)}
+  .auth-heading h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:49px;line-height:.96;letter-spacing:-.7px;color:#fbfaf7;margin:0}
+  .auth-heading p{font-size:12px;line-height:1.8;color:#8d9aaa;margin:15px 0 0;max-width:360px}
+  .auth-tabs{display:flex;gap:28px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:24px}
+  .auth-tab{border:0;background:none;color:#778496;font-size:12px;font-weight:600;padding:0 0 13px;position:relative;cursor:pointer}
+  .auth-tab.is-active{color:#f2d69b}.auth-tab.is-active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#d9b875}
+  .auth-fields{display:flex;flex-direction:column;gap:18px}
+  .auth-field{display:flex;flex-direction:column;gap:8px}
+  .auth-field label,.field-label-row label{font-size:9px;letter-spacing:1.5px;color:#a2adba;font-weight:700}
+  .field-label-row{display:flex;align-items:center;justify-content:space-between}
+  .field-label-row button{border:0;background:none;color:#d9b875;font-size:10px;cursor:pointer}
+  .auth-input-wrap{height:50px;display:flex;align-items:center;gap:12px;padding:0 14px;border:1px solid rgba(255,255,255,.1);border-radius:11px;background:rgba(5,9,15,.56);transition:.2s}
+  .auth-input-wrap:focus-within{border-color:rgba(222,190,128,.7);box-shadow:0 0 0 3px rgba(222,190,128,.09)}
+  .field-symbol{color:#77879a;font-size:14px;width:15px;text-align:center}
+  .auth-input-wrap input{width:100%;height:100%;background:transparent;border:0;outline:0;color:#f7f7fb;font:12px 'Inter',sans-serif}
+  .auth-input-wrap input::placeholder{color:#566273}
+  .auth-submit{height:51px;width:100%;margin-top:5px;padding:0 17px;border:1px solid rgba(255,238,204,.45);border-radius:11px;background:linear-gradient(110deg,#f0d59b,#d6ad69 55%,#bd8d4b);color:#17130d;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;cursor:pointer;box-shadow:0 12px 28px rgba(193,146,74,.18);transition:transform .2s,filter .2s}
+  .auth-submit:hover{transform:translateY(-2px);filter:brightness(1.06)}.submit-arrow{font-size:20px;font-weight:400}
+  .auth-divider{display:flex;align-items:center;gap:12px;margin:22px 0 15px;color:#657386;font-size:8px;font-weight:700;letter-spacing:1.5px;white-space:nowrap}
+  .auth-divider:before,.auth-divider:after{content:"";height:1px;background:rgba(255,255,255,.09);width:100%}
+  .google-button{width:100%;height:47px;border:1px solid rgba(255,255,255,.12);border-radius:11px;background:rgba(255,255,255,.035);color:#e3e8ef;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:11px;cursor:pointer;transition:.2s}
+  .google-button:hover{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.22)}
+  .google-button svg{width:17px;height:17px}
+  .guest-button{width:100%;border:0;background:transparent;color:#9aa7b6;font-size:11px;padding:16px 10px;cursor:pointer}
+  .guest-button:hover{color:#e4c783}.guest-button span{margin-left:7px;color:#d9b875}
+  .auth-security{display:flex;align-items:center;justify-content:center;gap:7px;color:#657386;font-size:9px;margin-top:16px}.auth-security span{color:#8eae9d}
+  .mobile-brand{display:none}
+  .login-legal{width:100%;max-width:410px;display:flex;justify-content:space-between;gap:10px;margin-top:40px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07);font-size:8px;letter-spacing:1px;color:#596779}
+  @media(max-width:900px){.login-layout{grid-template-columns:1fr}.login-showcase{display:none}.login-form-side{padding:30px 22px;min-height:100vh}.mobile-brand{display:flex;align-items:center;gap:11px;margin-bottom:42px}.mobile-brand .brand-mark{width:38px;height:38px;border-radius:12px}.mobile-brand .brand-name{font-size:25px}.auth-card{max-width:430px}.login-legal{max-width:430px;margin-top:34px}}
+  @media(max-width:420px){.auth-heading h2{font-size:44px}.login-form-side{padding:24px 19px}.mobile-brand{margin-bottom:34px}.login-legal span:last-child{font-size:7px}}
+</style>
+
+</head>
+<body class="bg-obsidian-900 text-[#F4F4F6] min-h-screen overflow-x-hidden">
+  <!-- Subtle grain texture -->
+  <div class="film-grain"></div>
+
+  <!-- Live Broadcast & System Toast Container -->
+  <div id="toast-root" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2.5 pointer-events-none w-[calc(100%-2rem)] max-w-lg"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: LOGIN / BIENVENIDA ("Tu escenario, en perfecta sincronía.")   -->
+  <!-- ===================================================================== -->
+  <div id="view-login" class="login-shell min-h-screen relative z-10">
+    <div class="login-orb login-orb-one"></div><div class="login-orb login-orb-two"></div>
+    <div class="login-layout">
+      <section class="login-showcase">
+        <header class="login-brand">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div><div class="brand-name">TonoList <span>Pro</span></div><div class="brand-caption">LIVE WORSHIP STUDIO</div></div>
+        </header>
+
+        <div class="showcase-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> TODO TU MINISTERIO MUSICAL, EN UN SOLO LUGAR</div>
+          <h1>La música que une.<br><em>La tecnología que guía.</em></h1>
+          <p>Organiza tu repertorio, prepara cada servicio y dirige la adoración con todo tu equipo en perfecta sincronía.</p>
+        </div>
+
+        <div class="preview-panel">
+          <div class="preview-top">
+            <div><span class="live-indicator"></span><span class="preview-label">VISTA PREVIA DEL SERVICIO</span></div>
+            <span class="preview-date">DOMINGO · AM</span>
+          </div>
+          <div class="preview-song"><span class="song-number">01</span><div class="song-info"><strong>Gracia Sublime es</strong><small>ADORACIÓN · DAINER</small></div><span class="song-key">G</span></div>
+          <div class="preview-song"><span class="song-number">02</span><div class="song-info"><strong>Cuán Grande es Él</strong><small>ALABANZA · SOFÍA</small></div><span class="song-key">A</span></div>
+          <div class="preview-song"><span class="song-number">03</span><div class="song-info"><strong>Way Maker</strong><small>MINISTRACIÓN · DAINER</small></div><span class="song-key">Eb</span></div>
+          <div class="preview-footer"><span>♫</span> Repertorio conectado con tu equipo</div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-item"><span class="feature-icon">♪</span><span><b>Repertorio</b><small>Todo organizado</small></span></div>
+          <div class="feature-item"><span class="feature-icon">♬</span><span><b>Tonalidades</b><small>Por cantante</small></span></div>
+          <div class="feature-item"><span class="feature-icon">↗</span><span><b>Modo escenario</b><small>En tiempo real</small></span></div>
+        </div>
+        <div class="showcase-bottom"><span>TONOLIST PRO</span><span>HECHO PARA SERVIR MEJOR</span></div>
+      </section>
+
+      <section class="login-form-side">
+        <div class="mobile-brand">
+          <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+          <span class="brand-name">TonoList <span>Pro</span></span>
+        </div>
+        <div class="auth-card">
+          <div class="auth-heading">
+            <div class="auth-kicker"><span class="auth-kicker-dot"></span> TU ESPACIO MUSICAL</div>
+            <h2>Qué bueno<br>tenerte aquí.</h2>
+            <p>Inicia sesión para entrar a tu congregación y continuar preparando cada servicio.</p>
+          </div>
+
+          <div class="auth-tabs">
+            <button id="auth-tab-login" type="button" class="auth-tab is-active">Iniciar sesión</button>
+            <button id="auth-tab-signup" type="button" class="auth-tab">Crear cuenta</button>
+          </div>
+
+          <form id="login-form" class="auth-fields">
+            <div id="signup-name-wrap" class="hidden auth-field">
+              <label for="input-name">NOMBRE COMPLETO</label>
+              <input id="input-name" type="text" placeholder="¿Cómo te llamas?" autocomplete="name" />
+            </div>
+            <div class="auth-field">
+              <label for="input-email">CORREO ELECTRÓNICO</label>
+              <div class="auth-input-wrap"><span class="field-symbol">✉</span><input id="input-email" type="email" placeholder="nombre@correo.com" autocomplete="email" required /></div>
+            </div>
+            <div class="auth-field">
+              <div class="field-label-row"><label for="input-password">CONTRASEÑA</label><button type="button" id="toggle-pw-visibility">Mostrar</button></div>
+              <div class="auth-input-wrap"><span class="field-symbol">▣</span><input id="input-password" type="password" placeholder="Escribe tu contraseña" autocomplete="current-password" required /></div>
+            </div>
+            <button id="btn-enter-app" type="submit" class="auth-submit"><span>Ingresar a TonoList</span><span class="submit-arrow">→</span></button>
+          </form>
+
+          <div class="auth-divider"><span>O TAMBIÉN PUEDES</span></div>
+          <button id="btn-google-login" type="button" class="google-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.35 12.2c0-.7-.06-1.37-.18-2.02H12v3.82h5.24a4.48 4.48 0 0 1-1.94 2.94v2.48h3.14c1.84-1.7 2.91-4.2 2.91-7.22z"/><path fill="#34A853" d="M12 21.6c2.63 0 4.84-.87 6.45-2.36l-3.14-2.48c-.87.58-1.98.93-3.31.93-2.54 0-4.7-1.72-5.47-4.04H3.29v2.56A9.74 9.74 0 0 0 12 21.6z"/><path fill="#FBBC05" d="M6.53 13.65A5.85 5.85 0 0 1 6.22 12c0-.57.1-1.12.31-1.65V7.79H3.29A9.6 9.6 0 0 0 2.25 12c0 1.55.37 3 . ...  ."></path><path fill="#EA4335" d="M12 5.86c1.43 0 2.7.49 3.7 1.46l2.78-2.78C16.8 2.92 14.63 2 12 2a9.74 9.74 0 0 0-8.71 5.79l3.24 2.56c.77-2.32 2.93-4.49 5.47-4.49z"/></svg>
+            Continuar con Google
+          </button>
+          <button id="btn-guest-login" type="button" class="guest-button">Entrar como invitado <span>→</span></button>
+          <div class="auth-security"><span>⌑</span> Tu acceso está protegido y sincronizado.</div>
+        </div>
+        <footer class="login-legal"><span>© TonoList Pro</span><span>REPERTORIO · ARMONÍA · DIRECCIÓN</span></footer>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: DASHBOARD PRINCIPAL ("Botalón" — Repertorio, Letras y Tonos)  -->
+  <!-- ===================================================================== -->
+  <div id="view-dashboard" class="hidden min-h-screen flex flex-col relative z-10">
+
+    <!-- Top Sticky Navigation Bar -->
+    <header class="sticky top-0 z-30 h-16 bg-obsidian-900/85 backdrop-blur-xl border-b border-white/[0.07]">
+      <div class="max-w-[1440px] h-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+
+        <!-- Left Cluster -->
+        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div class="flex items-center gap-2.5 shrink-0">
+            <div class="w-8 h-8 rounded-full bg-obsidian-800 border border-gold-300/40 flex items-center justify-center">
+              <svg class="w-3.5 h-3.5 text-gold-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <span class="font-serif text-[21px] text-white leading-none">TonoList <span class="italic text-gold-300">Pro</span></span>
+          </div>
+
+          <span class="hidden sm:block h-4 w-px bg-white/10"></span>
+
+          <!-- Congregation Dropdown Pill -->
+          <button id="btn-cong-dropdown" type="button" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] hover:border-white/[0.16] text-[12px] font-medium text-zinc-100 transition">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold-300"></span>
+            <span id="cong-label">Botalón</span>
+            <svg class="w-3 h-3 text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+
+          <!-- Live Pill -->
+          <span class="hidden md:inline-flex items-center gap-1.5 text-[10.5px] font-mono uppercase tracking-[0.16em] text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+            En vivo
+          </span>
+
+          <!-- Copyable PIN Badge -->
+          <button id="btn-copy-pin" type="button" title="Clic para copiar el PIN de la sala" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-300/10 hover:bg-gold-300/20 border border-gold-300/25 text-[10px] font-mono font-semibold text-gold-200 transition">
+            <span>PIN: 4829</span>
+            <svg class="w-3 h-3 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          </button>
+        </div>
+
+        <!-- Right Cluster -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden md:flex items-center gap-2.5 pr-3 border-r border-white/[0.08]">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-br from-gold-200/30 to-gold-500/20 border border-gold-300/35 flex items-center justify-center text-[11px] font-semibold text-gold-200">DA</div>
+            <div class="text-left leading-tight">
+              <p class="text-[12px] font-medium text-zinc-100">Dainer Agualimpia</p>
+              <p class="text-[10px] font-mono text-zinc-500">admin</p>
+            </div>
+          </div>
+          <button id="btn-logout" type="button" class="px-3.5 py-1.5 rounded-full text-[12px] font-medium text-zinc-300 hover:text-white bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] hover:border-white/[0.16] transition">
+            Salir
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+      <!-- Editorial Hero Banner -->
+      <section class="hero-card relative rounded-[22px] p-6 sm:p-8 overflow-hidden flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <!-- Abstract SVG Waveform / Studio Mic Artwork -->
+        <svg class="absolute right-0 top-0 h-full w-auto max-w-[55%] opacity-[0.14] pointer-events-none" viewBox="0 0 520 200" fill="none">
+          <g stroke="#E2BE74" stroke-width="1.4" stroke-linecap="round">
+            <line x1="210" y1="90" x2="210" y2="110" />
+            <line x1="224" y1="74" x2="224" y2="126" />
+            <line x1="238" y1="54" x2="238" y2="146" />
+            <line x1="252" y1="80" x2="252" y2="120" />
+            <line x1="266" y1="40" x2="266" y2="160" />
+            <line x1="280" y1="62" x2="280" y2="138" />
+            <line x1="294" y1="28" x2="294" y2="172" />
+            <line x1="308" y1="70" x2="308" y2="130" />
+            <line x1="322" y1="48" x2="322" y2="152" />
+            <line x1="336" y1="84" x2="336" y2="116" />
+            <line x1="350" y1="60" x2="350" y2="140" />
+            <line x1="364" y1="36" x2="364" y2="164" />
+            <line x1="378" y1="76" x2="378" y2="124" />
+            <line x1="392" y1="52" x2="392" y2="148" />
+            <line x1="406" y1="88" x2="406" y2="112" />
+            <line x1="420" y1="68" x2="420" y2="132" />
+            <line x1="434" y1="92" x2="434" y2="108" />
+          </g>
+        </svg>
+
+        <div class="relative z-10 space-y-2 max-w-xl">
+          <p class="text-[10px] font-mono uppercase tracking-[0.26em] text-gold-300">Repertorio unificado en vivo</p>
+          <h1 id="hero-title" class="font-serif text-[44px] sm:text-[52px] text-white leading-[0.98]">Botalón</h1>
+          <p class="text-[13.5px] text-zinc-400 leading-relaxed">
+            Canciones JSON y canciones con letra completa, organizadas por tono y conectadas a tus temáticas.
+          </p>
+        </div>
+
+        <!-- Metric Counters -->
+        <div class="relative z-10 flex items-center gap-6 sm:gap-8 bg-obsidian-950/65 backdrop-blur-md border border-white/[0.08] rounded-2xl px-6 py-4 shrink-0 self-start lg:self-auto">
+          <div>
+            <p class="text-[9.5px] font-mono uppercase tracking-[0.2em] text-zinc-500">Canciones</p>
+            <p class="font-mono text-[26px] font-semibold text-white tabular-nums leading-tight mt-0.5">1,230</p>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div>
+            <p class="text-[9.5px] font-mono uppercase tracking-[0.2em] text-zinc-500">Temáticas</p>
+            <p class="font-mono text-[26px] font-semibold text-gold-300 tabular-nums leading-tight mt-0.5">7</p>
+          </div>
+          <div class="h-8 w-px bg-white/10"></div>
+          <div>
+            <p class="text-[9.5px] font-mono uppercase tracking-[0.2em] text-zinc-500">Setlist</p>
+            <p class="font-mono text-[26px] font-semibold text-white tabular-nums leading-tight mt-0.5">1</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Musician Broadcast Bar -->
+      <form id="broadcast-form" class="glass-card rounded-2xl px-3 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div class="flex items-center gap-2 px-2.5 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 live-dot shadow-[0_0_8px_#FBBF24]"></span>
+          <span class="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-gold-200">Aviso</span>
+        </div>
+        <input id="broadcast-input" type="text" maxlength="180" placeholder="Escribe un aviso rápido para los músicos conectados (máx. 180 caracteres)..." class="flex-1 studio-input rounded-xl px-3.5 py-2 text-[13px]" />
+        <button type="submit" class="px-4 py-2 rounded-xl text-[12px] font-medium bg-gold-300/12 hover:bg-gold-300/22 text-gold-200 border border-gold-300/35 transition shrink-0">
+          Enviar · 1min
+        </button>
+      </form>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-6 sm:gap-8 border-b border-white/[0.07] overflow-x-auto no-scrollbar">
+        <button data-tab="repertorio" class="nav-tab is-active flex items-center gap-2">
+          <span>Repertorio y Letras</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-gold-300/15 text-gold-200">1230</span>
+        </button>
+        <button data-tab="tematicas" class="nav-tab flex items-center gap-2">
+          <span>Temáticas</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-300">7</span>
+        </button>
+        <button data-tab="setlists" class="nav-tab flex items-center gap-2">
+          <span>Setlists</span>
+          <span class="font-mono text-[10px] px-1.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-300">1</span>
+        </button>
+        <button data-tab="orden" class="nav-tab">Orden de Servicios</button>
+        <button data-tab="admin" class="nav-tab">Panel Admin</button>
+      </nav>
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: REPERTORIO Y LETRAS (Master-Detail Workspace)              -->
+      <!-- ================================================================= -->
+      <section id="panel-repertorio" class="space-y-4 animate-in">
+        <!-- Action Bar -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <p class="text-[10px] font-mono uppercase tracking-[0.22em] text-gold-300">Catálogo unificado</p>
+            <h2 class="font-serif text-3xl text-white leading-tight">Repertorio, Letras y Tonos</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono text-zinc-500 mr-1.5">1230 sincronizadas</span>
+            <button id="btn-new-song" type="button" class="btn-gold px-3.5 py-2 rounded-xl text-[12px] flex items-center gap-1.5">
+              <span>+</span> Nueva canción
+            </button>
+            <button type="button" onclick="toast('Listo para importar archivos JSON', 'info')" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] text-[12px] text-zinc-200 transition">Cargar JSON</button>
+            <button type="button" onclick="toast('Panel de cantantes: Dainer, Sofía, Eliecer', 'info')" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] text-[12px] text-zinc-200 transition">Cantantes</button>
+            <button type="button" onclick="toast('Tonos exportados en formato JSON', 'success')" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] text-[12px] text-zinc-300 transition">Exportar tonos</button>
+            <button type="button" onclick="toast('Selecciona un archivo de respaldo de tonos', 'info')" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] text-[12px] text-zinc-300 transition">Importar tonos</button>
+          </div>
+        </div>
+
+        <!-- Master-Detail Split Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-white/[0.08] bg-obsidian-850 min-h-[660px] shadow-2xl">
+
+          <!-- Left Column: Search + Song List (38% -> ~5/12 cols) -->
+          <aside class="lg:col-span-5 xl:col-span-4 flex flex-col border-b lg:border-b-0 lg:border-r border-white/[0.07] bg-obsidian-800/70 max-h-[420px] lg:max-h-[760px]">
+            <div class="p-3.5 border-b border-white/[0.07] space-y-2.5">
+              <!-- Search with / shortcut badge -->
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="song-search" type="text" placeholder="Buscar por título, letra, cantante o tono" class="w-full studio-input rounded-xl pl-9 pr-9 py-2.5 text-[12.5px]" />
+                <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono text-zinc-500 bg-obsidian-900 border border-white/10 rounded">/</kbd>
+              </div>
+
+              <!-- Filter Row -->
+              <div class="grid grid-cols-2 gap-2">
+                <select id="filter-book" class="studio-input rounded-lg px-2.5 py-1.5 text-[11.5px] cursor-pointer">
+                  <option value="ALL">Todos los libros (1230)</option>
+                  <option value="Corario">Corario</option>
+                  <option value="Adoración">Adoración</option>
+                  <option value="Himnario">Himnario</option>
+                </select>
+                <select id="filter-key" class="studio-input rounded-lg px-2.5 py-1.5 text-[11.5px] font-mono text-gold-200 cursor-pointer">
+                  <option value="ALL">Todos los tonos</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <select id="sort-songs" class="flex-1 studio-input rounded-lg px-2.5 py-1.5 text-[11.5px] cursor-pointer">
+                  <option value="az">Ordenar: A-Z</option>
+                  <option value="key">Ordenar: Por Tono</option>
+                </select>
+                <span id="visible-count" class="font-mono text-[10.5px] px-2.5 py-1 rounded-md bg-obsidian-900 border border-white/[0.08] text-zinc-400">8</span>
+              </div>
+            </div>
+
+            <!-- Scrollable List -->
+            <div id="song-list" class="flex-1 overflow-y-auto p-2 space-y-1"></div>
+          </aside>
+
+          <!-- Right Column: Live Song Sheet & Transposer (62% -> ~7-8/12 cols) -->
+          <div class="lg:col-span-7 xl:col-span-8 flex flex-col bg-obsidian-900/60 overflow-y-auto max-h-[760px]">
+            <!-- Song Header -->
+            <div class="p-6 sm:p-7 border-b border-white/[0.07] space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="space-y-2 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="detail-book" class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-gold-300/12 text-gold-200 border border-gold-300/30">Corario</span>
+                    <span id="detail-source" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">JSON</span>
+                    <span id="detail-meta" class="text-[11.5px] text-zinc-500"></span>
+                  </div>
+                  <h3 id="detail-title" class="font-serif text-[38px] sm:text-[44px] text-white leading-[1.02]">Muéstrame Tu Gloria</h3>
+                </div>
+
+                <!-- Singer Selector -->
+                <div class="flex items-center gap-2 bg-obsidian-800 border border-white/[0.08] rounded-xl px-3 py-1.5 shrink-0 self-start">
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Cantante</span>
+                  <select id="singer-select" class="bg-transparent text-[12px] font-medium text-gold-200 outline-none cursor-pointer">
+                    <option value="General" class="bg-obsidian-800">General</option>
+                    <option value="Dainer" class="bg-obsidian-800">Dainer</option>
+                    <option value="Sofía" class="bg-obsidian-800">Sofía</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Interactive Transposer & Action Toolbar -->
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <div class="flex items-center gap-1.5 bg-obsidian-800 border border-white/[0.08] rounded-xl p-1">
+                  <button id="btn-transpose-down" type="button" class="px-2.5 py-1.5 rounded-lg text-[12px] font-mono text-zinc-300 hover:text-white hover:bg-white/[0.07] transition">−½</button>
+                  <span id="active-key-pill" class="min-w-[44px] text-center font-mono text-[13px] font-bold px-2.5 py-1 rounded-lg bg-gold-300/15 text-gold-200 border border-gold-300/35">A#</span>
+                  <button id="btn-transpose-up" type="button" class="px-2.5 py-1.5 rounded-lg text-[12px] font-mono text-zinc-300 hover:text-white hover:bg-white/[0.07] transition">+½</button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="flex items-center bg-obsidian-800 border border-white/[0.08] rounded-xl p-1">
+                    <button id="btn-font-down" type="button" class="w-7 h-7 rounded-lg text-[12px] font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.07] transition">A-</button>
+                    <span id="font-size-label" class="font-mono text-[10.5px] text-zinc-500 w-9 text-center">17px</span>
+                    <button id="btn-font-up" type="button" class="w-7 h-7 rounded-lg text-[12px] font-semibold text-zinc-300 hover:text-white hover:bg-white/[0.07] transition">A+</button>
+                  </div>
+
+                  <button id="btn-copy-lyrics" type="button" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-750 border border-white/[0.08] text-[12px] text-zinc-200 transition">
+                    Copiar letra
+                  </button>
+
+                  <button id="btn-stage-mode" type="button" class="px-3.5 py-2 rounded-xl bg-gold-300/12 hover:bg-gold-300/22 border border-gold-300/40 text-[12px] font-semibold text-gold-200 transition flex items-center gap-1.5">
+                    <span>⚡</span> Modo Escenario
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Formatted Lyrics & Chords Body -->
+            <div id="lyrics-sheet" class="p-6 sm:p-8 space-y-8 leading-relaxed" style="font-size: 17px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: TEMÁTICAS (Placeholder View)                               -->
+      <!-- ================================================================= -->
+      <section id="panel-tematicas" class="hidden space-y-5 animate-in">
+        <div class="flex items-end justify-between">
+          <div>
+            <p class="text-[10px] font-mono uppercase tracking-[0.22em] text-gold-300">Colecciones por ocasión</p>
+            <h2 class="font-serif text-3xl text-white">Temáticas y Ocasiones</h2>
+          </div>
+          <button type="button" onclick="toast('Modal para crear nueva temática listo', 'info')" class="btn-gold px-4 py-2 rounded-xl text-[12px]">+ Nueva temática</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="themes-grid"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: SETLISTS (Placeholder View)                                -->
+      <!-- ================================================================= -->
+      <section id="panel-setlists" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 animate-in">
+        <div class="lg:col-span-8 glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-white/[0.07] pb-4">
+            <div>
+              <p class="text-[10px] font-mono uppercase tracking-[0.22em] text-gold-300">Servicio activo</p>
+              <h2 class="font-serif text-3xl text-white">Domingo AM — Adoración</h2>
+            </div>
+            <button type="button" onclick="openStageMode()" class="px-4 py-2 rounded-xl bg-gold-300/15 border border-gold-300/35 text-[12px] font-semibold text-gold-200 hover:bg-gold-300/25 transition">⚡ Modo Escenario</button>
+          </div>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-obsidian-800 border border-white/[0.07]">
+              <div><p class="text-[14px] font-medium text-white">1. Gracia Sublime es</p><p class="text-[11.5px] text-zinc-500">Cantante: Dainer · Intro suave</p></div>
+              <span class="font-mono text-[13px] font-bold px-3 py-1 rounded-lg bg-gold-300/15 text-gold-200 border border-gold-300/30">G</span>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-obsidian-800 border border-white/[0.07]">
+              <div><p class="text-[14px] font-medium text-white">2. Cuán Grande es Él</p><p class="text-[11.5px] text-zinc-500">Cantante: Sofía · Banda completa</p></div>
+              <span class="font-mono text-[13px] font-bold px-3 py-1 rounded-lg bg-white/[0.06] text-zinc-200 border border-white/[0.1]">A</span>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-obsidian-800 border border-white/[0.07]">
+              <div><p class="text-[14px] font-medium text-white">3. Way Maker</p><p class="text-[11.5px] text-zinc-500">Cantante: Dainer · Cierre ministración</p></div>
+              <span class="font-mono text-[13px] font-bold px-3 py-1 rounded-lg bg-white/[0.06] text-zinc-200 border border-white/[0.1]">Eb</span>
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-4 glass-card rounded-2xl p-6 space-y-3">
+          <h3 class="font-serif text-2xl text-white">Guardados</h3>
+          <div class="p-4 rounded-xl bg-obsidian-800 border border-gold-300/30 space-y-1">
+            <div class="flex justify-between items-center"><span class="text-[13.5px] font-medium text-white">Domingo AM</span><span class="font-mono text-[10px] text-gold-200">3 canciones</span></div>
+            <p class="text-[11px] text-zinc-500">Actualizado hoy · 10:15 AM</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: ORDEN DE SERVICIOS                                         -->
+      <!-- ================================================================= -->
+      <section id="panel-orden" class="hidden space-y-5 animate-in">
+        <div>
+          <p class="text-[10px] font-mono uppercase tracking-[0.22em] text-gold-300">Programación semanal</p>
+          <h2 class="font-serif text-3xl text-white">Orden de Servicios y Músicos</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4" id="roster-grid"></div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: PANEL ADMIN                                                -->
+      <!-- ================================================================= -->
+      <section id="panel-admin" class="hidden space-y-4 animate-in">
+        <div class="glass-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-[10px] font-mono uppercase tracking-[0.22em] text-gold-300">Control de congregación</p>
+            <h2 class="font-serif text-3xl text-white">Permisos y Seguridad — Botalón</h2>
+          </div>
+          <span class="font-mono text-[11px] px-3 py-1.5 rounded-full bg-gold-300/12 border border-gold-300/30 text-gold-200 self-start">PIN activo: 4829</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="glass-card rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div><h4 class="text-[14px] font-medium text-white">Modo Solo Lectura Global</h4><p class="text-[12px] text-zinc-400">Bloquea edición para todos excepto administradores.</p></div>
+            <button type="button" onclick="this.textContent = this.textContent === 'OFF' ? 'ON' : 'OFF'; toast('Configuración actualizada', 'success')" class="px-4 py-1.5 rounded-full font-mono text-[11px] bg-obsidian-950 border border-white/15 text-zinc-300">OFF</button>
+          </div>
+          <div class="glass-card rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div><h4 class="text-[14px] font-medium text-white">Restringir Setlists</h4><p class="text-[12px] text-zinc-400">Solo líderes y admin pueden modificar el orden.</p></div>
+            <button type="button" onclick="this.textContent = this.textContent === 'OFF' ? 'ON' : 'OFF'; toast('Configuración actualizada', 'success')" class="px-4 py-1.5 rounded-full font-mono text-[11px] bg-obsidian-950 border border-white/15 text-zinc-300">OFF</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FULLSCREEN STAGE MODE MODAL                                           -->
+  <!-- ===================================================================== -->
+  <div id="stage-modal" class="hidden fixed inset-0 z-[80] bg-[#050506] flex flex-col">
+    <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-obsidian-950/90 backdrop-blur-xl">
+      <div>
+        <p class="text-[10px] font-mono uppercase tracking-[0.24em] text-gold-300">Modo Escenario</p>
+        <h2 id="stage-song-title" class="font-serif text-3xl text-white leading-none">Muéstrame Tu Gloria</h2>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="stage-key-badge" class="font-mono text-xl font-bold px-4 py-1.5 rounded-xl bg-gold-300/15 text-gold-200 border border-gold-300/40">A#</span>
+        <button id="btn-close-stage" type="button" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[12px] font-medium text-white transition">Salir (Esc)</button>
+      </div>
+    </div>
+    <div id="stage-lyrics-body" class="flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-6 py-10 space-y-10 text-2xl sm:text-3xl leading-relaxed"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MUSICAL DATA & CHORD TRANSPOSER ENGINE
+    // =========================================================================
+    const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const FLAT_TO_SHARP = { Db: 'C#', Eb: 'D#', Gb: 'F#', Ab: 'G#', Bb: 'A#' };
+
+    const SONGS = [
+      {
+        id: 'muestrame',
+        title: 'Muéstrame Tu Gloria',
+        book: 'Corario',
+        source: 'JSON',
+        baseKey: 'A#',
+        author: 'Corario Congregacional',
+        singerKeys: { General: 'A#', Dainer: 'A#', Sofía: 'C' },
+        sections: [
+          {
+            label: 'VERSO 1',
+            lines: [
+              { chords: 'A#            F', lyric: 'Muéstrame Tu gloria, oh Señor' },
+              { chords: 'Gm            D#', lyric: 'Quiero ver Tu rostro en este lugar' },
+              { chords: 'A#            F', lyric: 'Llena nuestra casa con Tu luz' },
+              { chords: 'Gm            D#           F', lyric: 'Que Tu presencia nos abrace hoy' },
+            ],
+          },
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'A#               F', lyric: 'Santo, Santo, Santo es el Señor' },
+              { chords: 'Gm               D#', lyric: 'Toda la tierra canta Tu loor' },
+              { chords: 'A#               F', lyric: 'Digno de la gloria y el honor' },
+              { chords: 'Gm      D#       F       A#', lyric: 'Por los siglos reinarás, Señor' },
+            ],
+          },
+          {
+            label: 'PUENTE',
+            lines: [
+              { chords: 'D#      F         Gm', lyric: 'Aquí estamos rendidos a Ti' },
+              { chords: 'D#      F         A#', lyric: 'Ven y muéstranos Tu majestad' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'agradecimiento',
+        title: 'Agradecimiento',
+        book: 'Corario',
+        source: 'JSON',
+        baseKey: 'Am',
+        author: 'Corario · #11',
+        singerKeys: { General: 'Am', Dainer: 'Gm', Sofía: 'Bm' },
+        sections: [
+          {
+            label: 'VERSO 1',
+            lines: [
+              { chords: 'Am            G', lyric: 'Al meditar Dios mío en las cosas que me has dado' },
+              { chords: 'F             E', lyric: 'Mi corazón se inflama de honda gratitud' },
+              { chords: 'Am            G', lyric: 'Porque has sido tan bueno y me has fortalecido' },
+              { chords: 'F             E            Am', lyric: 'Y en medio de la prueba me diste Tu virtud' },
+            ],
+          },
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'Am            Dm', lyric: 'Gracias Te doy, Señor, por Tu fidelidad' },
+              { chords: 'G             C', lyric: 'Por Tu amor eterno y por Tu gran bondad' },
+              { chords: 'F             Dm', lyric: 'Todo lo que tengo y lo que soy, oh Dios' },
+              { chords: 'E             Am', lyric: 'Hoy Te lo entrego con sincero corazón' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'cada-instante',
+        title: 'A Cada Instante',
+        book: 'Corario',
+        source: 'JSON',
+        baseKey: 'C',
+        author: 'Corario Congregacional',
+        singerKeys: { General: 'C', Dainer: 'C', Sofía: 'D' },
+        sections: [
+          {
+            label: 'VERSO 1',
+            lines: [
+              { chords: 'C             G', lyric: 'A cada instante de mi vida' },
+              { chords: 'Am            Em', lyric: 'Necesito Tu presencia en mí' },
+              { chords: 'F             C', lyric: 'Sin Ti no puedo dar un paso' },
+              { chords: 'Dm            G', lyric: 'Tú eres la razón de mi vivir' },
+            ],
+          },
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'C             G', lyric: 'Llévame cerca de Ti, Señor' },
+              { chords: 'Am            Em', lyric: 'Quiero permanecer en Tu calor' },
+              { chords: 'F      G      C', lyric: 'A cada instante, mi Jesús' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'alto-sublime',
+        title: 'A El Alto Y Sublime',
+        book: 'Corario',
+        source: 'JSON',
+        baseKey: 'C',
+        author: 'Corario Congregacional',
+        singerKeys: { General: 'C', Dainer: 'D', Sofía: 'C' },
+        sections: [
+          {
+            label: 'VERSO 1',
+            lines: [
+              { chords: 'C             F', lyric: 'A El Alto y Sublime que habita la eternidad' },
+              { chords: 'G             C', lyric: 'Y Su nombre es el Santo de Israel' },
+              { chords: 'C             F', lyric: 'Al que habita en las alturas y en la santidad' },
+              { chords: 'G             C', lyric: 'Y con el quebrantado y humilde de espíritu' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'gracia-sublime',
+        title: 'Gracia Sublime es',
+        book: 'Adoración',
+        source: 'Letra',
+        baseKey: 'G',
+        author: 'Phil Wickham (ES)',
+        singerKeys: { General: 'G', Dainer: 'G', Sofía: 'A' },
+        sections: [
+          {
+            label: 'VERSO 1',
+            lines: [
+              { chords: 'G', lyric: 'Quién rompe el poder del pecado' },
+              { chords: 'C', lyric: 'Su amor es fuerte y poderoso' },
+              { chords: 'Em         D          C', lyric: 'El Rey de gloria, el Rey de majestad' },
+            ],
+          },
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'G', lyric: 'Gracia sublime es' },
+              { chords: 'C', lyric: 'Perfecto es Tu amor' },
+              { chords: 'Em', lyric: 'Tomaste mi lugar' },
+              { chords: 'D', lyric: 'Cargaste Tú mi cruz' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'cuan-grande',
+        title: 'Cuán Grande es Él',
+        book: 'Himnario',
+        source: 'Letra',
+        baseKey: 'A',
+        author: 'Carl Boberg',
+        singerKeys: { General: 'A', Dainer: 'A', Sofía: 'B' },
+        sections: [
+          {
+            label: 'VERSO 1',
+            lines: [
+              { chords: 'A                     D', lyric: 'Señor, mi Dios, al contemplar los cielos' },
+              { chords: 'A             E       A', lyric: 'El firmamento y las estrellas mil' },
+            ],
+          },
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'A             D       A', lyric: 'Mi corazón entona la canción' },
+              { chords: 'E                     A', lyric: 'Cuán grande es Él, cuán grande es Él' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'way-maker',
+        title: 'Way Maker',
+        book: 'Adoración',
+        source: 'Letra',
+        baseKey: 'Eb',
+        author: 'Sinach',
+        singerKeys: { General: 'Eb', Dainer: 'D', Sofía: 'F' },
+        sections: [
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'Ab            Eb', lyric: 'Milagroso, abres caminos' },
+              { chords: 'Bb            Cm', lyric: 'Cumples promesas, luz en tinieblas' },
+              { chords: 'Ab            Eb   Bb', lyric: 'Mi Dios, así eres Tú' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'rey-de-reyes',
+        title: 'Rey de Reyes',
+        book: 'Adoración',
+        source: 'JSON',
+        baseKey: 'D',
+        author: 'Hillsong (ES)',
+        singerKeys: { General: 'D', Dainer: 'D', Sofía: 'E' },
+        sections: [
+          {
+            label: 'CORO',
+            isChorus: true,
+            lines: [
+              { chords: 'D      A', lyric: 'Alabemos al Padre' },
+              { chords: 'Bm     G', lyric: 'Alabemos al Hijo' },
+              { chords: 'D      A', lyric: 'Alabemos al Espíritu' },
+              { chords: 'Bm     G     D', lyric: 'Tres en Uno está' },
+            ],
+          },
+        ],
+      },
+    ];
+
+    const THEMES = [
+      { name: 'Adoración Profunda', count: 42, desc: 'Canciones de intimidad y ministración.' },
+      { name: 'Alabanza y Gozo', count: 28, desc: 'Apertura congregacional con ritmo.' },
+      { name: 'Santa Cena', count: 16, desc: 'Reflexión en la cruz y gratitud.' },
+      { name: 'Avivamiento', count: 21, desc: 'Intercesión y clamor por la iglesia.' },
+      { name: 'Bienvenida', count: 14, desc: 'Inicio del servicio dominical.' },
+      { name: 'Ofrenda y Gratitud', count: 19, desc: 'Generosidad y fidelidad de Dios.' },
+      { name: 'Clausura', count: 12, desc: 'Bendición y envío final.' },
+    ];
+
+    const ROSTER = [
+      { day: 'Martes', team: { Voz: 'Dainer', Piano: 'Mateo', Batería: 'Lucas', Bajo: 'Andrés' } },
+      { day: 'Jueves', team: { Voz: 'Sofía', Piano: 'Dainer', Batería: 'Caleb', Bajo: 'Samuel' } },
+      { day: 'Sábado', team: { Voz: 'Eliecer', Piano: 'Mateo', Batería: 'Lucas', Bajo: 'Andrés' } },
+      { day: 'Domingo', team: { Voz: 'Dainer / Sofía', Piano: 'Mateo', Batería: 'Caleb', Bajo: 'Andrés' } },
+    ];
+
+    // State
+    let selectedSongId = 'muestrame';
+    let semitoneOffset = 0;
+    let fontSize = 17;
+
+    const $ = (id) => document.getElementById(id);
+
+    // Transpose helper
+    function transposeRoot(note, steps) {
+      const normalized = FLAT_TO_SHARP[note] || note;
+      const idx = NOTES_SHARP.indexOf(normalized);
+      if (idx === -1) return note;
+      return NOTES_SHARP[(idx + steps + 120) % 12];
+    }
+
+    function transposeChordLine(line, steps) {
+      if (!steps) return line;
+      return line.replace(/([A-G][#b]?)(m|maj|min|sus|dim|aug|add|[0-9])*/g, (match, root, suffix = '') => {
+        return transposeRoot(root, steps) + (suffix || '');
+      });
+    }
+
+    function getCurrentKey(song) {
+      const rootMatch = song.baseKey.match(/^([A-G][#b]?)(.*)$/);
+      if (!rootMatch) return song.baseKey;
+      return transposeRoot(rootMatch[1], semitoneOffset) + rootMatch[2];
+    }
+
+    // Toast notification
+    function toast(message, type = 'info') {
+      const root = $('toast-root');
+      const el = document.createElement('div');
+      const accent = type === 'broadcast'
+        ? 'border-gold-300/50 bg-[#18140C]/95 text-gold-100'
+        : type === 'success'
+        ? 'border-emerald-500/40 bg-obsidian-800/95 text-emerald-200'
+        : 'border-white/15 bg-obsidian-800/95 text-zinc-100';
+
+      el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border ${accent} backdrop-blur-xl shadow-2xl text-[12.5px] font-medium animate-in`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${type === 'broadcast' ? 'bg-amber-400 live-dot' : type === 'success' ? 'bg-emerald-400' : 'bg-gold-300'}"></span><span>${message}</span>`;
+      root.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        el.style.transition = 'all 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    // Populate key filter
+    function initKeyFilter() {
+      const select = $('filter-key');
+      NOTES_SHARP.forEach((k) => {
+        const opt = document.createElement('option');
+        opt.value = k;
+        opt.textContent = `Tono: ${k}`;
+        select.appendChild(opt);
+      });
+    }
+
+    // Render Song List
+    function renderSongList() {
+      const q = $('song-search').value.trim().toLowerCase();
+      const book = $('filter-book').value;
+      const key = $('filter-key').value;
+      const sort = $('sort-songs').value;
+
+      let list = SONGS.filter((s) => {
+        if (book !== 'ALL' && s.book !== book) return false;
+        if (key !== 'ALL' && !s.baseKey.startsWith(key)) return false;
+        if (!q) return true;
+        return s.title.toLowerCase().includes(q) || s.book.toLowerCase().includes(q) || s.baseKey.toLowerCase().includes(q);
+      });
+
+      list.sort((a, b) => sort === 'key' ? a.baseKey.localeCompare(b.baseKey) : a.title.localeCompare(b.title));
+      $('visible-count').textContent = list.length;
+
+      $('song-list').innerHTML = list.map((s) => {
+        const active = s.id === selectedSongId;
+        return `
+          <button data-song-id="${s.id}" type="button"
+            class="w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition border-l-2 ${
+              active
+                ? 'bg-gold-300/[0.11] border-gold-300 text-white'
+                : 'border-transparent hover:bg-white/[0.04] text-zinc-300'
+            }">
+            <div class="min-w-0 flex-1">
+              <p class="text-[13px] font-medium truncate ${active ? 'text-gold-100' : 'text-zinc-100'}">${s.title}</p>
+              <div class="flex items-center gap-1.5 mt-0.5 text-[10.5px] text-zinc-500">
+                <span>${s.book}</span>
+                <span>·</span>
+                <span class="font-mono text-[9.5px] px-1 rounded bg-white/[0.05] text-zinc-400">${s.source}</span>
+              </div>
+            </div>
+            <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md border shrink-0 ${
+              active
+                ? 'bg-gold-300/20 text-gold-200 border-gold-300/40'
+                : 'bg-obsidian-900 text-zinc-300 border-white/[0.08]'
+            }">${s.baseKey}</span>
+          </button>
+        `;
+      }).join('') || `<p class="text-[12px] text-zinc-500 text-center py-8">Sin resultados para ese filtro.</p>`;
+
+      $('song-list').querySelectorAll('button[data-song-id]').forEach((btn) => {
+        btn.onclick = () => {
+          selectedSongId = btn.dataset.songId;
+          semitoneOffset = 0;
+          renderSongList();
+          renderActiveSong();
+        };
+      });
+    }
+
+    // Render Selected Song Detail + Transposed Chords
+    function renderActiveSong() {
+      const song = SONGS.find((s) => s.id === selectedSongId) || SONGS[0];
+      const currentKey = getCurrentKey(song);
+
+      $('detail-title').textContent = song.title;
+      $('detail-book').textContent = song.book;
+      $('detail-source').textContent = song.source;
+      $('detail-meta').textContent = song.author;
+      $('active-key-pill').textContent = currentKey;
+
+      const sheet = $('lyrics-sheet');
+      sheet.style.fontSize = `${fontSize}px`;
+      $('font-size-label').textContent = `${fontSize}px`;
+
+      const html = song.sections.map((sec) => {
+        const linesHtml = sec.lines.map((l) => `
+          <div class="mb-3">
+            <pre class="chord-token m-0 leading-tight whitespace-pre">${transposeChordLine(l.chords, semitoneOffset)}</pre>
+            <p class="m-0 ${sec.isChorus ? 'text-white font-medium' : 'text-zinc-200'}">${l.lyric}</p>
+          </div>
+        `).join('');
+
+        return `
+          <div class="${sec.isChorus ? 'pl-4 border-l-2 border-gold-300/60' : ''}">
+            <span class="inline-block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-md mb-3 border ${
+              sec.isChorus
+                ? 'bg-gold-300/12 text-gold-200 border-gold-300/30'
+                : 'bg-white/[0.04] text-zinc-400 border-white/[0.08]'
+            }">${sec.label}</span>
+            ${linesHtml}
+          </div>
+        `;
+      }).join('');
+
+      sheet.innerHTML = html;
+      $('stage-song-title').textContent = song.title;
+      $('stage-key-badge').textContent = currentKey;
+      $('stage-lyrics-body').innerHTML = html;
+    }
+
+    function renderStaticPanels() {
+      $('themes-grid').innerHTML = THEMES.map((t) => `
+        <div class="glass-card rounded-2xl p-5 hover:border-gold-300/35 transition cursor-pointer group">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-gold-300/12 text-gold-200 border border-gold-300/25">${t.count} canciones</span>
+            <span class="text-zinc-500 group-hover:text-gold-300 transition">→</span>
+          </div>
+          <h3 class="font-serif text-2xl text-white">${t.name}</h3>
+          <p class="text-[12.5px] text-zinc-400 mt-1">${t.desc}</p>
+        </div>
+      `).join('');
+
+      $('roster-grid').innerHTML = ROSTER.map((r) => `
+        <div class="glass-card rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between border-b border-white/[0.07] pb-2.5">
+            <h3 class="font-serif text-2xl text-gold-200">${r.day}</h3>
+            <span class="font-mono text-[9.5px] uppercase tracking-widest text-zinc-500">Servicio</span>
+          </div>
+          <div class="space-y-2 text-[12.5px]">
+            ${Object.entries(r.team).map(([role, person]) => `
+              <div class="flex items-center justify-between">
+                <span class="text-zinc-500 font-mono text-[11px]">${role}</span>
+                <span class="text-zinc-200 font-medium">${person}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // View Transitions
+    function enterDashboard() {
+      $('view-login').classList.add('hidden');
+      $('view-dashboard').classList.remove('hidden');
+      $('view-dashboard').classList.add('animate-in');
+      toast('Conectado al estudio en vivo · Botalón', 'success');
+    }
+    function exitToLogin() {
+      $('view-dashboard').classList.add('hidden');
+      $('view-login').classList.remove('hidden');
+    }
+    function openStageMode() {
+      $('stage-modal').classList.remove('hidden');
+    }
+
+    // Event Listeners
+    $('auth-tab-login').onclick = () => {
+      $('auth-tab-login').classList.add('is-active');
+      $('auth-tab-signup').classList.remove('is-active');
+      $('signup-name-wrap').classList.add('hidden');
+      $('btn-enter-app').textContent = 'Ingresar a TonoList';
+    };
+    $('auth-tab-signup').onclick = () => {
+      $('auth-tab-signup').classList.add('is-active');
+      $('auth-tab-login').classList.remove('is-active');
+      $('signup-name-wrap').classList.remove('hidden');
+      $('btn-enter-app').textContent = 'Crear cuenta e ingresar';
+    };
+    $('toggle-pw-visibility').onclick = () => {
+      const input = $('input-password');
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      $('toggle-pw-visibility').textContent = isPw ? 'Ocultar' : 'Mostrar';
+    };
+    $('login-form').onsubmit = (e) => { e.preventDefault(); enterDashboard(); };
+    $('btn-google-login').onclick = enterDashboard;
+    $('btn-guest-login').onclick = enterDashboard;
+    $('btn-logout').onclick = exitToLogin;
+
+    // Dashboard tabs
+    document.querySelectorAll('nav [data-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('nav [data-tab]').forEach((b) => b.classList.toggle('is-active', b === btn));
+        ['repertorio', 'tematicas', 'setlists', 'orden', 'admin'].forEach((id) => {
+          $(`panel-${id}`).classList.toggle('hidden', id !== target);
+        });
+      };
+    });
+
+    // Controls
+    ['song-search', 'filter-book', 'filter-key', 'sort-songs'].forEach((id) => {
+      $(id).addEventListener('input', renderSongList);
+      $(id).addEventListener('change', renderSongList);
+    });
+    $('btn-transpose-down').onclick = () => { semitoneOffset--; renderActiveSong(); };
+    $('btn-transpose-up').onclick = () => { semitoneOffset++; renderActiveSong(); };
+    $('btn-font-down').onclick = () => { fontSize = Math.max(13, fontSize - 2); renderActiveSong(); };
+    $('btn-font-up').onclick = () => { fontSize = Math.min(28, fontSize + 2); renderActiveSong(); };
+    $('btn-stage-mode').onclick = openStageMode;
+    $('btn-close-stage').onclick = () => $('stage-modal').classList.add('hidden');
+    $('btn-new-song').onclick = () => toast('Editor de nueva canción listo para conectar', 'info');
+
+    $('btn-copy-pin').onclick = () => {
+      navigator.clipboard?.writeText('4829').catch(() => {});
+      toast('PIN 4829 copiado al portapapeles', 'success');
+    };
+    $('btn-copy-lyrics').onclick = () => {
+      const text = $('lyrics-sheet').innerText;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      toast('Letra y acordes copiados', 'success');
+    };
+    $('broadcast-form').onsubmit = (e) => {
+      e.preventDefault();
+      const val = $('broadcast-input').value.trim();
+      if (!val) return;
+      toast(`AVISO EN VIVO: ${val}`, 'broadcast');
+      $('broadcast-input').value = '';
+    };
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        $('song-search')?.focus();
+      }
+      if (e.key === 'Escape') {
+        $('stage-modal').classList.add('hidden');
+      }
+    });
+
+    // Init
+    initKeyFilter();
+    renderSongList();
+    renderActiveSong();
+    renderStaticPanels();
+  </script>
+</body>
+</html>
