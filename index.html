@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0e">
+<title>TonoList Pro — Repertorio, letras y dirección en vivo</title>
+<style>
+:root{--bg:#0b0b0e;--panel:#15151b;--panel2:#1d1d25;--line:#2b2b35;--ink:#f4f4f6;--mute:#9d9da8;--gold:#e2be74;--gold2:#c89b4b;--red:#f08a8a;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 80% 50% at 15% 0,rgba(226,190,116,.13),transparent 60%) var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;min-height:100vh}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;margin:0}
+h1{font-size:34px}h2{font-size:28px}h3{font-size:22px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:9px 14px;min-height:42px}
+button:hover{border-color:var(--gold2)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.gold{background:linear-gradient(#f1d89f,var(--gold2));color:#1a1205;border:0;font-weight:700}
+.danger{color:var(--red)}
+input,select,textarea{width:100%;background:#0d0d11;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:42px}
+label{display:block;font-size:13px;color:var(--mute)}
+label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.mute{color:var(--mute);font-size:13px}
+.brand{font-family:var(--serif);font-size:25px}.brand em{color:var(--gold)}
+.center{max-width:430px;margin:0 auto;padding:6vh 16px 40px}
+header{position:sticky;top:0;z-index:5;background:#0e0e12f2;border-bottom:1px solid var(--line)}
+header .row{max-width:1200px;margin:0 auto;padding:10px 16px}
+header select{width:auto;max-width:42vw}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid #6b5128;border-radius:99px;padding:3px 10px}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 110px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:18px}
+nav button{white-space:nowrap;background:transparent;color:var(--mute)}
+nav button[aria-current=page]{background:var(--panel2);color:var(--ink);border-color:var(--gold2)}
+.banner{background:#2a2112;border:1px solid #6b5128;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.master{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#list{display:flex;flex-direction:column;gap:6px;max-height:68vh;overflow:auto;padding-right:2px}
+.song{display:flex;gap:10px;align-items:center;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 62px;flex-shrink:0}
+.song[aria-current=true]{border-color:var(--gold);background:#2a2316}
+.song b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.key{font-family:ui-monospace,monospace;font-weight:700;color:var(--gold);min-width:38px;text-align:center}
+#detail .back{display:none}
+.lyrics{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.sec{border-left:3px solid var(--line);padding:4px 0 4px 16px;margin:0 0 20px}
+.sec.chorus{border-color:var(--gold);font-weight:600}
+.sec small{display:block;color:var(--mute);letter-spacing:.14em;font-size:11px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.item{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:20px;width:min(560px,94vw);max-height:90vh;padding:20px}
+dialog::backdrop{background:#000b}
+#stage{position:fixed;inset:0;z-index:20;background:#000;overflow:auto;padding:0 18px 60px}
+#stage .bar{position:sticky;top:0;background:#000;padding:12px 0;z-index:1}
+#stage .lyrics{max-width:900px;margin:0 auto}
+#toasts{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;width:min(460px,92vw);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#toasts div{background:#26262f;border:1px solid var(--gold2);border-radius:12px;padding:10px 14px}
+#toasts div.err{border-color:var(--red)}
+@media(min-width:900px){.master{grid-template-columns:350px minmax(0,1fr)}}
+@media(max-width:899px){
+ .master.open>aside{display:none}.master:not(.open)>#detail{display:none}
+ #detail .back{display:inline-block}#list{max-height:none}header{position:static}
+}
+</style>
+</head>
+<body>
+<div id="app"><p class="center mute">Cargando TonoList…</p></div>
+<dialog id="dlg"></dialog>
+<div id="stage" hidden></div>
+<div id="toasts" role="status"></div>
+
+<script type="module">
+// ═════════ 1. PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE ═════════
+// Consola de Firebase → Configuración del proyecto → Tus apps → Web.
+// Mientras apiKey esté vacío, la página funciona en MODO DEMOSTRACIÓN.
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  appId: ""
+};
+// ═════════════════════════════════════════════════════════════
+
+const ADMIN_UID = 'WB6ErrEAozYfybssFxGOApg9aEh2';
+const ADMIN_EMAIL = 'dainerade@gmail.com';
+const DEMO = !firebaseConfig.apiKey;
+const ROLES = {visitante:'Visitante',musico:'Músico',cantante:'Cantante',secretario:'Secretario',lider:'Líder'};
+// Debe coincidir con las reglas de Firestore (las reglas son las que protegen los datos).
+const PERMS = {
+  visitante: [],
+  musico: ['ponerTonos'],
+  cantante: ['ponerTonos','editarSetlists'],
+  secretario: ['ponerTonos','editarSetlists','agregarCanciones','editarTematicas','ordenServicios'],
+  lider: ['ponerTonos','editarSetlists','agregarCanciones','editarTematicas','ordenServicios','enviarAnuncios']
+};
+const NOTES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KEYS = [...NOTES, ...NOTES.map(n=>n+'m')];
+const FLATS = {Db:'C#',Eb:'D#',Gb:'F#',Ab:'G#',Bb:'A#'};
+const normKey = k => String(k||'').trim().replace(/^[A-G]b/, m=>FLATS[m]||m);
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold = v => String(v??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const opts = (arr, sel) => arr.map(x=>{const [v,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(t)}</option>`}).join('');
+function toast(msg, err){const d=document.createElement('div');d.textContent=msg;if(err)d.className='err';$('#toasts').append(d);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>d.remove(),4000)}
+function fail(e){console.warn(e);const c=e?.code||'';
+  toast(c.includes('permission')?'No tienes permiso para hacer eso.'
+   :c.includes('invalid-credential')||c.includes('wrong-password')?'Correo o contraseña incorrectos.'
+   :c.includes('email-already')?'Ese correo ya tiene cuenta.'
+   :c.includes('weak-password')?'La contraseña debe tener al menos 6 caracteres.'
+   :'No se pudo completar: '+(e?.message||e),true)}
+
+/* ───── Datos de demostración (solo en memoria) ───── */
+const SONGS = [
+      {
+        id: 'muestrame', title: 'Muéstrame Tu Gloria', book: 'Corario', source: 'JSON', baseKey: 'A#',
+        author: 'Corario Congregacional',
+        singerKeys: { General: 'A#', Dainer: 'A#', Sofía: 'C' },
+        sections: [
+          { label: 'VERSO 1', lines: [
+            'Muéstrame Tu gloria, oh Señor',
+            'Quiero ver Tu rostro en este lugar',
+            'Llena nuestra casa con Tu luz',
+            'Que Tu presencia nos abrace hoy',
+          ] },
+          { label: 'CORO', isChorus: true, lines: [
+            'Santo, Santo, Santo es el Señor',
+            'Toda la tierra canta Tu loor',
+            'Digno de la gloria y el honor',
+            'Por los siglos reinarás, Señor',
+          ] },
+          { label: 'PUENTE', lines: [
+            'Aquí estamos rendidos a Ti',
+            'Ven y muéstranos Tu majestad',
+          ] },
+        ],
+      },
+      {
+        id: 'agradecimiento', title: 'Agradecimiento', book: 'Corario', source: 'JSON', baseKey: 'Am',
+        author: 'Corario · #11',
+        singerKeys: { General: 'Am', Dainer: 'Gm', Sofía: 'Bm' },
+        sections: [
+          { label: 'VERSO 1', lines: [
+            'Al meditar Dios mío en las cosas que me has dado',
+            'Mi corazón se inflama de honda gratitud',
+            'Porque has sido tan bueno y me has fortalecido',
+            'Y en medio de la prueba me diste Tu virtud',
+          ] },
+          { label: 'CORO', isChorus: true, lines: [
+            'Gracias Te doy, Señor, por Tu fidelidad',
+            'Por Tu amor eterno y por Tu gran bondad',
+            'Todo lo que tengo y lo que soy, oh Dios',
+            'Hoy Te lo entrego con sincero corazón',
+          ] },
+        ],
+      },
+      {
+        id: 'cada-instante', title: 'A Cada Instante', book: 'Corario', source: 'JSON', baseKey: 'C',
+        author: 'Corario Congregacional',
+        singerKeys: { General: 'C', Dainer: 'C', Sofía: 'D' },
+        sections: [
+          { label: 'VERSO 1', lines: [
+            'A cada instante de mi vida',
+            'Necesito Tu presencia en mí',
+            'Sin Ti no puedo dar un paso',
+            'Tú eres la razón de mi vivir',
+          ] },
+          { label: 'CORO', isChorus: true, lines: [
+            'Llévame cerca de Ti, Señor',
+            'Quiero permanecer en Tu calor',
+            'A cada instante, mi Jesús',
+          ] },
+        ],
+      },
+      {
+        id: 'alto-sublime', title: 'A El Alto Y Sublime', book: 'Corario', source: 'JSON', baseKey: 'C',
+        author: 'Corario Congregacional',
+        singerKeys: { General: 'C', Dainer: 'D', Sofía: 'C' },
+        sections: [
+          { label: 'VERSO 1', lines: [
+            'A El Alto y Sublime que habita la eternidad',
+            'Y Su nombre es el Santo de Israel',
+            'Al que habita en las alturas y en la santidad',
+            'Y con el quebrantado y humilde de espíritu',
+          ] },
+        ],
+      },
+      {
+        id: 'gracia-sublime', title: 'Gracia Sublime es', book: 'Adoración', source: 'Letra', baseKey: 'G',
+        author: 'Phil Wickham (ES)',
+        singerKeys: { General: 'G', Dainer: 'G', Sofía: 'A' },
+        sections: [
+          { label: 'VERSO 1', lines: [
+            'Quién rompe el poder del pecado',
+            'Su amor es fuerte y poderoso',
+            'El Rey de gloria, el Rey de majestad',
+          ] },
+          { label: 'CORO', isChorus: true, lines: [
+            'Gracia sublime es',
+            'Perfecto es Tu amor',
+            'Tomaste mi lugar',
+            'Cargaste Tú mi cruz',
+          ] },
+        ],
+      },
+      {
+        id: 'cuan-grande', title: 'Cuán Grande es Él', book: 'Himnario', source: 'Letra', baseKey: 'A',
+        author: 'Carl Boberg',
+        singerKeys: { General: 'A', Dainer: 'A', Sofía: 'B' },
+        sections: [
+          { label: 'VERSO 1', lines: [
+            'Señor, mi Dios, al contemplar los cielos',
+            'El firmamento y las estrellas mil',
+          ] },
+          { label: 'CORO', isChorus: true, lines: [
+            'Mi corazón entona la canción',
+            'Cuán grande es Él, cuán grande es Él',
+          ] },
+        ],
+      },
+      {
+        id: 'way-maker', title: 'Way Maker', book: 'Adoración', source: 'Letra', baseKey: 'Eb',
+        author: 'Sinach',
+        singerKeys: { General: 'Eb', Dainer: 'D', Sofía: 'F' },
+        sections: [
+          { label: 'CORO', isChorus: true, lines: [
+            'Milagroso, abres caminos',
+            'Cumples promesas, luz en tinieblas',
+            'Mi Dios, así eres Tú',
+          ] },
+        ],
+      },
+      {
+        id: 'rey-de-reyes', title: 'Rey de Reyes', book: 'Adoración', source: 'JSON', baseKey: 'D',
+        author: 'Hillsong (ES)',
+        singerKeys: { General: 'D', Dainer: 'D', Sofía: 'E' },
+        sections: [
+          { label: 'CORO', isChorus: true, lines: [
+            'Alabemos al Padre',
+            'Alabemos al Hijo',
+            'Alabemos al Espíritu',
+            'Tres en Uno está',
+          ] },
+        ],
+      },
+    ];
+function demoBackend(){
+  const store = new Map(), subs = new Set(); let n=0, onUser;
+  const clone = v => v===undefined?null:structuredClone(v);
+  const C='demo';
+  store.set(`congregaciones/${C}`,{nombre:'Botalón (demo)',requiereCodigo:false,soloLecturaGlobal:false,bloquearSetlists:false});
+  for(const s of SONGS) store.set(`canciones/${s.id}`,{congregacionId:C,cancion:s.title,libro:s.book,autor:s.author,tonoOriginal:s.baseKey,tonosCantantes:s.singerKeys,
+    letra:s.sections.map(x=>`[${x.label}]\n${x.lines.join('\n')}`).join('\n\n')});
+  store.set(`corarioConfiguracion/${C}`,{congregacionId:C,cantantes:['Dainer','Sofía']});
+  const emit = () => subs.forEach(f=>f());
+  const rows = (col,c) => [...store].filter(([k,v])=>k.startsWith(col+'/') && (!c||v.congregacionId===c)).map(([k,v])=>({id:k.slice(col.length+1),...clone(v)}));
+  const write = ([op,path,data]) => op==='del'?store.delete(path):store.set(path, op==='set'?clone(data):{...store.get(path),...clone(data)});
+  const watch = f => {subs.add(f);f();return ()=>subs.delete(f)};
+  return {
+    now:()=>Date.now(), newId:()=>'n'+Date.now()+(n++),
+    watchDoc:(path,cb)=>watch(()=>cb(clone(store.get(path)))),
+    watchList:(col,c,cb)=>watch(()=>cb(rows(col,c))),
+    list:async(col,c)=>rows(col,c),
+    get:async path=>clone(store.get(path)),
+    batch:async ops=>{ops.forEach(write);emit()},
+    onUser:cb=>{onUser=cb;cb(null)},
+    demoLogin:rol=>{const admin=rol==='admin', uid=admin?ADMIN_UID:'demo-'+rol;
+      store.set(`miembros/${uid}__${C}`,{uid,congregacionId:C,nombre:admin?'Admin (demo)':ROLES[rol]+' (demo)',email:''});
+      if(!admin) store.set(`permisos/${uid}__${C}`,{uid,congregacionId:C,rol});
+      onUser({uid,email:admin?ADMIN_EMAIL:'',emailVerified:true,displayName:admin?'Admin (demo)':ROLES[rol]+' (demo)'})},
+    logout:async()=>onUser(null)
+  };
+}
+
+/* ───── Firebase real ───── */
+async function firebaseBackend(){
+  const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+  const [A,Au,F]=await Promise.all(['app','auth','firestore'].map(m=>import(base+m+'.js')));
+  const app=A.initializeApp(firebaseConfig), auth=Au.getAuth(app);
+  let db;
+  try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}
+  catch{db=F.getFirestore(app)}
+  const ref=p=>F.doc(db,...p.split('/'));
+  const q=(col,c)=>c?F.query(F.collection(db,col),F.where('congregacionId','==',c)):F.collection(db,col);
+  const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  return {
+    now:()=>F.serverTimestamp(), newId:()=>F.doc(F.collection(db,'x')).id,
+    watchDoc:(p,cb,err)=>F.onSnapshot(ref(p),s=>cb(s.exists()?s.data():null),err),
+    watchList:(col,c,cb,err)=>F.onSnapshot(q(col,c),s=>cb(rows(s)),err),
+    list:async(col,c)=>rows(await F.getDocs(q(col,c))),
+    get:async p=>{const s=await F.getDoc(ref(p));return s.exists()?s.data():null},
+    batch:async ops=>{const b=F.writeBatch(db);for(const [op,p,d] of ops){
+      if(op==='del')b.delete(ref(p));else if(op==='set')b.set(ref(p),d);else if(op==='update')b.update(ref(p),d);else b.set(ref(p),d,{merge:true})}await b.commit()},
+    onUser:cb=>Au.onAuthStateChanged(auth,cb),
+    login:(e,p)=>Au.signInWithEmailAndPassword(auth,e,p),
+    signup:async(name,e,p)=>{const c=await Au.createUserWithEmailAndPassword(auth,e,p);await Au.updateProfile(c.user,{displayName:name});await Au.sendEmailVerification(c.user)},
+    google:()=>Au.signInWithPopup(auth,new Au.GoogleAuthProvider()),
+    reset:e=>Au.sendPasswordResetEmail(auth,e),
+    verify:()=>Au.sendEmailVerification(auth.currentUser),
+    logout:()=>Au.signOut(auth)
+  };
+}
+
+/* ───── Estado ───── */
+let api, S, subs=[], avisoTimer, wake;
+const fresh = () => ({user:null,congs:[],cid:null,cong:{},perm:null,canciones:[],corario:[],setlists:[],tematicas:[],orden:null,config:null,aviso:null,
+  members:null,tab:'repertorio',sel:null,singer:'General',q:'',book:'',key:'',font:readFont(),signup:false,index:null,ready:false});
+function readFont(){try{return +localStorage.getItem('tl-font')||18}catch{return 18}}
+const isAdmin = () => !!S.user && (S.user.uid===ADMIN_UID || (S.user.email===ADMIN_EMAIL && S.user.emailVerified));
+const role = () => isAdmin()?'admin':(S.perm?.rol in PERMS?S.perm.rol:'visitante');
+function can(p){
+  if(isAdmin()||role()==='lider') return true;
+  const r=role(); if(r==='visitante'||S.perm?.bloqueado) return false;
+  if(p!=='enviarAnuncios' && S.cong.soloLecturaGlobal) return false;
+  if(p==='editarSetlists' && S.cong.bloquearSetlists) return false;
+  return S.perm?.permisosConfigurados ? S.perm[p]===true : PERMS[r].includes(p);
+}
+const run = async (fn, ok) => {try{await fn();if(ok)toast(ok);return true}catch(e){fail(e);return false}};
+const write = (ops, ok) => run(()=>api.batch(ops), ok);
+const logAdmin = (accion, detalle) => ['set',`registroAdmin/${api.newId()}`,{administradorUid:S.user.uid,congregacionId:S.cid,accion,detalle,creadoEn:api.now()}];
+
+/* Une los dos catálogos en una sola lista, con índice de búsqueda */
+function songs(){
+  if(S.index) return S.index;
+  const map=(d,col)=>{const t=d.cancion||d.titulo||'Sin título', tonos={};
+    if(Array.isArray(d.tonosCantantes)) d.tonosCantantes.forEach(x=>{if(x?.cantante)tonos[x.cantante]=x.tono});
+    else Object.assign(tonos,d.tonosCantantes);
+    return {id:d.id,col,raw:d,t,libro:d.libro||(col==='canciones'?'Letras':'Corario'),autor:d.autor||'',letra:d.letra||'',base:d.tonoOriginal||'',tonos,
+      find:fold([t,d.libro,d.autor,d.letra,d.tonoOriginal,...Object.keys(tonos)].join(' '))}};
+  return S.index=[...S.canciones.map(d=>map(d,'canciones')),...S.corario.map(d=>map(d,'corarioCanciones'))].sort((a,b)=>a.t.localeCompare(b.t,'es'));
+}
+const songById = id => songs().find(s=>s.id===id);
+const keyOf = (s, singer=S.singer) => s.tonos[singer] || s.base || '—';
+const singers = () => [...new Set(['General',...(S.config?.cantantes||[]).map(c=>typeof c==='string'?c:c?.nombre).filter(Boolean)])];
+
+function lyricsHtml(s){
+  if(!s.letra) return '<p class="mute">Esta canción aún no tiene letra.</p>';
+  return s.letra.split(/\n\s*\n/).map(block=>{
+    const m=block.match(/^\s*\[(.+?)\]\s*\n?/), label=m?m[1]:'', body=m?block.slice(m[0].length):block;
+    return `<div class="sec ${/coro/i.test(label)?'chorus':''}">${label?`<small>${esc(label)}</small>`:''}${esc(body.trim())}</div>`}).join('');
+}
+
+/* ───── Pantallas ───── */
+function render(){
+  if(!S.user) return renderLogin();
+  if(!S.ready) return $('#app').innerHTML='<p class="center mute">Entrando…</p>';
+  if(!S.cid) return renderJoin();
+  const tabs=[['repertorio','Repertorio'],['tematicas','Temáticas'],['setlists','Setlists'],['orden','Servicios']];
+  if(isAdmin()) tabs.push(['admin','Panel Admin']); else if(S.tab==='admin') S.tab='repertorio';
+  $('#app').innerHTML=`
+  <header><div class="row between">
+    <span class="brand">TonoList <em>Pro</em></span>
+    <div class="row">
+      <select id="cong" aria-label="Congregación">${opts(S.congs.map(c=>[c.id,c.nombre||c.id]),S.cid)}</select>
+      <span class="tag">${esc(role()==='admin'?'Admin':ROLES[role()])}</span>
+      <button data-a="join">Unirme a otra</button><button data-a="logout">Salir</button>
+    </div>
+  </div></header>
+  <main>
+    ${DEMO?'<div class="banner">Modo demostración: nada se guarda. Pega tu configuración de Firebase en el archivo para usar tus datos.</div>':''}
+    <div id="aviso"></div>
+    <nav>${tabs.map(([k,t])=>`<button data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${t}</button>`).join('')}</nav>
+    <section id="panel"></section>
+  </main>`;
+  renderAviso(); renderPanel();
+}
+
+function renderLogin(){
+  if(DEMO){ $('#app').innerHTML=`<div class="center stack"><h1>TonoList <em>Pro</em></h1>
+    <div class="card stack"><b>Modo demostración</b><p class="mute">Entra con un rol para ver qué puede hacer cada uno. Nada se guarda.</p>
+    ${[...Object.entries(ROLES).reverse(),['admin','Administrador (tú)']].map(([k,t])=>`<button data-a="demo" data-v="${k}">${t}</button>`).join('')}</div></div>`;return}
+  const up=S.signup;
+  $('#app').innerHTML=`<div class="center stack"><h1>TonoList <em>Pro</em></h1><p class="mute">Repertorio, letras, tonos y dirección en vivo.</p>
+  <form class="card stack" data-f="auth">
+    ${up?'<label>Nombre completo<input name="nombre" required autocomplete="name"></label>':''}
+    <label>Correo<input name="email" type="email" required autocomplete="email"></label>
+    <label>Contraseña<input name="pass" type="password" required minlength="6" autocomplete="${up?'new-password':'current-password'}"></label>
+    <button class="gold">${up?'Crear cuenta':'Ingresar'}</button>
+    <button type="button" data-a="google">Continuar con Google</button>
+    <div class="row between"><button type="button" data-a="swap">${up?'Ya tengo cuenta':'Crear cuenta'}</button>${up?'':'<button type="button" data-a="reset">Olvidé mi contraseña</button>'}</div>
+  </form></div>`;
+}
+
+async function renderJoin(){
+  const all=await api.list('congregaciones').catch(e=>(fail(e),[]));
+  const libres=all.filter(c=>!S.congs.some(m=>m.id===c.id));
+  $('#app').innerHTML=`<div class="center stack"><h2>Elige tu congregación</h2>
+  ${S.user.email===ADMIN_EMAIL && !S.user.emailVerified?'<div class="banner">Verifica tu correo para activar el panel de administrador. <button data-a="verify">Reenviar correo</button></div>':''}
+  ${libres.length?`<form class="card stack" data-f="join">
+    <label>Congregación<select name="cid">${opts(libres.map(c=>[c.id,c.nombre||c.id]))}</select></label>
+    <label>PIN (si la congregación lo pide)<input name="pin" inputmode="numeric" autocomplete="off"></label>
+    <button class="gold">Entrar</button></form>`:'<p class="mute">No hay más congregaciones disponibles.</p>'}
+  ${isAdmin()?'<form class="card stack" data-f="newcong"><label>Nueva congregación<input name="nombre" required></label><button>Crear</button></form>':''}
+  <div class="row">${S.congs.length?'<button data-a="back">Volver</button>':''}<button data-a="logout">Salir</button></div></div>`;
+}
+
+function renderAviso(){
+  const el=$('#aviso'); if(!el) return; clearTimeout(avisoTimer);
+  const a=S.aviso, left=a?a.venceEn-Date.now():0;
+  el.innerHTML=left>0?`<div class="banner"><b>Aviso de ${esc(a.autorNombre)}:</b> ${esc(a.mensaje)}</div>`:'';
+  if(left>0) avisoTimer=setTimeout(renderAviso,Math.min(left,60000));
+}
+
+function renderPanel(){
+  const p=$('#panel'); if(!p) return;
+  if(S.perm?.bloqueado && !isAdmin()) return p.innerHTML='<div class="card">Tu acceso a esta congregación está bloqueado. Habla con el administrador.</div>';
+  ({repertorio:pRep,tematicas:pThemes,setlists:pSets,orden:pOrden,admin:pAdmin})[S.tab](p);
+}
+
+function pRep(p){
+  const books=[...new Set(songs().map(s=>s.libro))].sort();
+  p.innerHTML=`<div class="stack">
+   ${can('enviarAnuncios')?'<form class="row" data-f="aviso"><input class="grow" name="msg" maxlength="180" required placeholder="Aviso para los músicos (dura 1 minuto)" aria-label="Aviso"><button>Enviar</button></form>':''}
+   <div class="row between"><h2>Repertorio</h2><div class="row">
+     ${can('agregarCanciones')?'<button class="gold" data-a="editsong">+ Canción</button><label><button type="button" data-a="pickjson">Cargar JSON</button><input type="file" id="json" accept=".json,application/json" hidden></label>':''}
+     ${can('ponerTonos')?'<button data-a="singers">Cantantes</button>':''}<button data-a="export">Exportar tonos</button></div></div>
+   <div class="master ${S.sel?'open':''}">
+     <aside class="stack">
+       <input id="q" type="search" placeholder="Buscar título, letra, cantante o tono" aria-label="Buscar" value="${esc(S.q)}">
+       <div class="row"><select class="grow" id="book" aria-label="Libro"><option value="">Todos los libros</option>${opts(books,S.book)}</select>
+       <select class="grow" id="key" aria-label="Tono"><option value="">Todos los tonos</option>${opts(KEYS,S.key)}</select></div>
+       <span class="mute" id="count"></span><div id="list"></div>
+     </aside>
+     <article id="detail" class="card"></article>
+   </div></div>`;
+  renderList(); renderDetail();
+}
+let limit=80;
+function renderList(){
+  const q=fold(S.q).trim();
+  const found=songs().filter(s=>(!S.book||s.libro===S.book)&&(!S.key||normKey(keyOf(s))===S.key)&&(!q||s.find.includes(q)));
+  $('#count').textContent=`${found.length} de ${songs().length} canciones`;
+  $('#list').innerHTML=found.slice(0,limit).map(s=>`<button class="song" data-a="song" data-v="${esc(s.id)}" aria-current="${s.id===S.sel}">
+     <span class="grow"><b>${esc(s.t)}</b><span class="mute">${esc(s.libro)}</span></span><span class="key">${esc(keyOf(s))}</span></button>`).join('')
+   +(found.length>limit?`<button data-a="more">Mostrar más (${found.length-limit})</button>`:'')||'<p class="mute">Sin resultados.</p>';
+}
+function renderDetail(){
+  const d=$('#detail'); if(!d) return; const s=songById(S.sel);
+  if(!s) return d.innerHTML='<p class="mute">Elige una canción de la lista.</p>';
+  d.innerHTML=`<div class="stack">
+    <div class="row"><button class="back" data-a="unsel">← Lista</button><span class="tag">${esc(s.libro)}</span><span class="mute">${esc(s.autor)}</span></div>
+    <h1>${esc(s.t)}</h1>
+    <div class="row">
+      <label>Cantante<select id="singer">${opts(singers(),S.singer)}</select></label>
+      <label>Tono${can('ponerTonos')?`<select id="tone">${opts([['','—'],...[...new Set([...KEYS,s.tonos[S.singer]||s.base].filter(Boolean))].map(k=>[k,k])],s.tonos[S.singer]||(S.singer==='General'?s.base:''))}</select>`:`<span class="key" style="display:block;font-size:22px">${esc(keyOf(s))}</span>`}</label>
+    </div>
+    <div class="row"><button data-a="font" data-v="-2" aria-label="Letra más pequeña">A−</button><button data-a="font" data-v="2" aria-label="Letra más grande">A+</button>
+      <button data-a="copy">Copiar</button><button class="gold" data-a="stage">Modo Escenario</button>
+      ${can('editarSetlists')?'<button data-a="addset">+ Setlist</button>':''}
+      ${can('agregarCanciones')?'<button data-a="editsong" data-v="1">Editar</button><button class="danger" data-a="delsong">Eliminar</button>':''}</div>
+    <div class="lyrics" style="font-size:${S.font}px">${lyricsHtml(s)}</div></div>`;
+}
+
+function pThemes(p){
+  const can_=can('editarTematicas');
+  p.innerHTML=`<div class="stack"><div class="row between"><h2>Temáticas</h2>${can_?'<button class="gold" data-a="theme">+ Temática</button>':''}</div>
+  <div class="grid">${S.tematicas.map(t=>`<div class="card stack"><h3>${esc(t.nombre)}</h3>
+    ${(t.canciones||[]).map(x=>{const s=songById(typeof x==='string'?x:x?.songId||x?.id);return s?`<button data-a="open" data-v="${esc(s.id)}">${esc(s.t)} · ${esc(keyOf(s))}</button>`:`<span class="mute">${esc(typeof x==='string'?x:x?.titulo||'')}</span>`}).join('')||'<span class="mute">Sin canciones.</span>'}
+    ${can_?`<div class="row"><button data-a="theme" data-v="${esc(t.id)}">Editar</button><button class="danger" data-a="del" data-v="tematicas/${esc(t.id)}">Eliminar</button></div>`:''}</div>`).join('')||'<p class="mute">Aún no hay temáticas.</p>'}</div></div>`;
+}
+
+function pSets(p){
+  const e=can('editarSetlists');
+  p.innerHTML=`<div class="stack"><div class="row between"><h2>Setlists</h2>${e?'<button class="gold" data-a="newset">+ Setlist</button>':''}</div>
+  ${S.cong.bloquearSetlists?'<p class="mute">Setlists restringidos: solo líder y administrador pueden cambiarlos.</p>':''}
+  ${S.setlists.map(l=>`<div class="card stack"><div class="row between"><h3>${esc(l.nombre)}</h3>${e?`<button class="danger" data-a="del" data-v="setlists/${esc(l.id)}">Eliminar</button>`:''}</div>
+   ${(l.items||[]).map((it,i)=>{const s=songById(it?.songId);return `<div class="item"><span class="grow">${i+1}. ${esc(s?.t||it?.titulo||'Canción')}<br><span class="mute">${esc(it?.cantante||'General')}</span></span>
+     <span class="key">${esc(it?.tono||(s?keyOf(s,it?.cantante||'General'):'—'))}</span>${s?`<button data-a="stageset" data-v="${esc(l.id)}" data-i="${i}" aria-label="Modo escenario">▶</button>`:''}
+     ${e?`<button data-a="move" data-v="${esc(l.id)}" data-i="${i}" aria-label="Subir" ${i?'':'disabled'}>↑</button><button data-a="rm" data-v="${esc(l.id)}" data-i="${i}" aria-label="Quitar">✕</button>`:''}</div>`}).join('')||'<p class="mute">Agrega canciones desde el Repertorio con “+ Setlist”.</p>'}
+  </div>`).join('')||'<p class="mute">Aún no hay setlists.</p>'}</div>`;
+}
+
+const ROSTER=[['dia','Día'],['voz','Voz'],['piano','Piano'],['guitarra','Guitarra'],['bajo','Bajo'],['bateria','Batería']];
+const knownOrder = () => (S.orden?.semanas||[]).every(w=>w&&typeof w==='object'&&'dia' in w);
+function pOrden(p){
+  const ok=knownOrder(), e=can('ordenServicios')&&ok, w=S.orden?.semanas||[];
+  p.innerHTML=`<div class="stack"><div class="row between"><h2>Orden de servicios</h2>${e?'<button class="gold" data-a="week">+ Servicio</button>':''}</div>
+  ${ok?'':'<div class="banner">Tus datos de servicios tienen otro formato. Para no dañarlos, se muestran sin editar.</div>'}
+  <div class="grid">${w.map((x,i)=>`<div class="card stack">${ok?`<h3>${esc(x.dia)}</h3>${ROSTER.slice(1).filter(([k])=>x[k]).map(([k,t])=>`<div class="row between"><span class="mute">${t}</span><b>${esc(x[k])}</b></div>`).join('')}`:`<pre class="lyrics">${esc(JSON.stringify(x,null,2))}</pre>`}
+   ${e?`<div class="row"><button data-a="week" data-i="${i}">Editar</button><button class="danger" data-a="rmweek" data-i="${i}">Quitar</button></div>`:''}</div>`).join('')||'<p class="mute">Sin servicios programados.</p>'}</div></div>`;
+}
+
+async function pAdmin(p){
+  if(!isAdmin()) return;
+  const cid=S.cid;
+  if(!S.members){
+    p.innerHTML='<p class="mute">Cargando miembros…</p>';
+    try{const m=await api.list('miembros',cid);
+      const list=await Promise.all(m.map(async x=>({...x,perm:await api.get(`permisos/${x.uid}__${cid}`)})));
+      if(cid!==S.cid||S.tab!=='admin') return; S.members=list}catch(e){return fail(e)}
+  }
+  const sw=(k,t,d)=>`<div class="item"><span class="grow"><b>${t}</b><br><span class="mute">${d}</span></span><button data-a="toggle" data-v="${k}" aria-pressed="${!!S.cong[k]}" class="${S.cong[k]?'gold':''}">${S.cong[k]?'Activado':'Desactivado'}</button></div>`;
+  $('#panel').innerHTML=`<div class="stack"><h2>Panel Admin</h2>
+  <div class="card stack"><h3>Seguridad</h3>
+   ${sw('soloLecturaGlobal','Solo lectura','Nadie edita, excepto líder y administrador.')}
+   ${sw('bloquearSetlists','Restringir setlists','Solo líder y administrador cambian el orden.')}
+   ${sw('requiereCodigo','Pedir PIN para entrar','Guarda un PIN antes de activarlo.')}
+   <form class="row" data-f="pin"><input class="grow" name="pin" inputmode="numeric" minlength="4" required placeholder="Nuevo PIN" aria-label="Nuevo PIN"><button>Guardar PIN</button></form></div>
+  <div class="card stack"><h3>Miembros y roles (${S.members.length})</h3>
+   ${S.members.map(m=>{const me=m.uid===S.user.uid;return `<div class="item"><span class="grow"><b>${esc(m.nombre||'Sin nombre')}</b><br><span class="mute">${esc(m.email)}</span></span>
+     ${me?'<span class="tag">Tú · Admin</span>':`<select data-role="${esc(m.uid)}" style="width:auto" aria-label="Rol">${opts(Object.entries(ROLES),m.perm?.rol||'visitante')}</select>
+     <button class="danger" data-a="block" data-v="${esc(m.uid)}">${m.perm?.bloqueado?'Desbloquear':'Bloquear'}</button>`}</div>`}).join('')}</div>
+  <form class="card stack" data-f="newcong"><h3>Congregaciones</h3><input name="nombre" required placeholder="Nombre de la nueva congregación" aria-label="Nombre"><button>Crear congregación</button></form></div>`;
+}
+
+/* ───── Modo escenario ───── */
+let stageQ=[], stageI=0;
+async function openStage(queue, i=0){
+  stageQ=queue; stageI=i; paintStage(); $('#stage').hidden=false; document.body.style.overflow='hidden';
+  try{wake=await navigator.wakeLock?.request('screen')}catch{}
+}
+function paintStage(){
+  const {song:s,singer,tono}=stageQ[stageI], el=$('#stage');
+  el.innerHTML=`<div class="bar row between"><div class="grow"><h2>${esc(s.t)}</h2><span class="mute">${esc(singer)}</span></div><span class="key" style="font-size:30px">${esc(tono||keyOf(s,singer))}</span>
+  <div class="row">${stageQ.length>1?`<button data-a="step" data-v="-1" ${stageI?'':'disabled'}>← Anterior</button><button data-a="step" data-v="1" ${stageI<stageQ.length-1?'':'disabled'}>Siguiente →</button>`:''}<button data-a="close">Salir</button></div></div>
+  <div class="lyrics" style="font-size:${Math.round(S.font*1.6)}px">${lyricsHtml(s)}</div>`;
+  el.scrollTop=0;
+}
+function closeStage(){$('#stage').hidden=true;document.body.style.overflow='';wake?.release().catch(()=>{});wake=null}
+
+/* ───── Formularios emergentes ───── */
+let onSave;
+function dialog(title, fields, save){
+  onSave=save;
+  $('#dlg').innerHTML=`<form class="stack" data-f="dlg"><h3>${title}</h3>${fields}<div class="row between"><button type="button" data-a="cancel">Cancelar</button><button class="gold">Guardar</button></div></form>`;
+  $('#dlg').showModal();
+}
+const field=(n,l,v='',extra='')=>`<label>${l}<input name="${n}" value="${esc(v)}" ${extra}></label>`;
+
+function songForm(s){
+  const col=s?.col||'canciones';
+  dialog(s?'Editar canción':'Nueva canción',
+   field('t','Título',s?.t,'required maxlength="200"')+field('libro','Libro',s?.libro||'Corario','required')+field('autor','Autor',s?.autor)+
+   `<label>Tono<select name="tono">${opts([...new Set([s?.base||'C',...KEYS])],s?.base||'C')}</select></label>
+    <label>Letra (separa las partes con una línea en blanco; usa [CORO], [VERSO 1]…)<textarea name="letra" rows="10" ${col==='canciones'?'required minlength="10"':''}>${esc(s?.letra)}</textarea></label>`,
+   f=>{const d={libro:f.libro,autor:f.autor,tonoOriginal:f.tono,letra:f.letra,actualizadoEn:api.now(),[col==='canciones'?'cancion':'titulo']:f.t};
+     const id=s?.id||api.newId();
+     return write([s?['update',`${col}/${id}`,d]:['set',`${col}/${id}`,{...d,congregacionId:S.cid,creadoPor:S.user.uid}]],'Canción guardada')});
+}
+
+async function importJson(file){
+  await run(async()=>{
+    let data=JSON.parse(await file.text()); if(!Array.isArray(data)) data=data.canciones||data.songs;
+    if(!Array.isArray(data)) throw new Error('El archivo debe contener una lista de canciones.');
+    const have=new Set(songs().map(s=>fold(s.t+'|'+s.libro))), ops=[];
+    for(const x of data){
+      const t=String(x.titulo||x.cancion||x.title||'').trim().slice(0,200), libro=String(x.libro||x.book||'Corario'), letra=String(x.letra||x.lyrics||'');
+      if(!t||have.has(fold(t+'|'+libro))) continue; have.add(fold(t+'|'+libro));
+      const full=letra.length>=10, col=full?'canciones':'corarioCanciones';
+      ops.push(['set',`${col}/${api.newId()}`,{congregacionId:S.cid,creadoPor:S.user.uid,libro,[full?'cancion':'titulo']:t,letra,autor:String(x.autor||x.author||''),
+        tonoOriginal:String(x.tonoOriginal||x.tono||x.key||''),tonosCantantes:x.tonosCantantes||{}}]);
+    }
+    if(!confirm(`Se agregarán ${ops.length} canciones (se omiten repetidas o sin título). ¿Continuar?`)) return;
+    for(let i=0;i<ops.length;i+=400) await api.batch(ops.slice(i,i+400));
+    toast(`${ops.length} canciones importadas`);
+  });
+}
+
+const setItems=(id,items)=>write([['update',`setlists/${id}`,{items}]]);
+const saveWeeks=semanas=>write([['set',`ordenServicios/${S.cid}`,{...S.orden,congregacionId:S.cid,semanas}]],'Guardado');
+
+/* ───── Acciones ───── */
+const A={
+  demo:v=>api.demoLogin(v), logout:()=>run(()=>api.logout()),
+  swap:()=>{S.signup=!S.signup;render()}, google:()=>run(()=>api.google()),
+  reset:()=>{const e=$('[name=email]').value;if(!e)return toast('Escribe tu correo primero.',true);run(()=>api.reset(e),'Revisa tu correo.')},
+  verify:()=>run(()=>api.verify(),'Correo enviado. Verifícalo, sal y vuelve a entrar.'),
+  join:()=>renderJoin(), back:()=>render(), cancel:()=>$('#dlg').close(),
+  tab:v=>{S.tab=v;S.members=null;render()},
+  song:v=>{S.sel=v;document.querySelectorAll('.song').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));$('.master').classList.add('open');renderDetail();if(innerWidth<900)scrollTo(0,0)},
+  unsel:()=>{S.sel=null;render()}, more:()=>{limit+=200;renderList()},
+  open:v=>{S.sel=v;S.tab='repertorio';render()},
+  font:v=>{S.font=Math.min(32,Math.max(14,S.font+ +v));try{localStorage.setItem('tl-font',S.font)}catch{}renderDetail()},
+  copy:()=>run(()=>navigator.clipboard.writeText(songById(S.sel).letra),'Letra copiada'),
+  stage:()=>openStage([{song:songById(S.sel),singer:S.singer}]),
+  stageset:(v,el)=>{const l=S.setlists.find(x=>x.id===v);const all=(l.items||[]).map((it,n)=>({n,song:songById(it.songId),singer:it.cantante||'General',tono:it.tono})).filter(x=>x.song);openStage(all,all.findIndex(x=>x.n===+el.dataset.i))},
+  step:v=>{stageI+= +v;paintStage()}, close:closeStage,
+  editsong:v=>songForm(v?songById(S.sel):null),
+  delsong:()=>{const s=songById(S.sel);if(confirm(`¿Eliminar “${s.t}”?`)){S.sel=null;write([['del',`${s.col}/${s.id}`]],'Canción eliminada')}},
+  pickjson:()=>$('#json').click(),
+  export:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(songs().map(s=>({titulo:s.t,libro:s.libro,tonoOriginal:s.base,tonosCantantes:s.tonos})),null,2)],{type:'application/json'}));a.download='tonos.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+  singers:()=>dialog('Cantantes',`<label>Un nombre por línea<textarea name="n" rows="8">${esc(singers().slice(1).join('\n'))}</textarea></label>`,
+    f=>write([['set',`corarioConfiguracion/${S.cid}`,{...S.config,congregacionId:S.cid,cantantes:[...new Set(f.n.split('\n').map(x=>x.trim()).filter(Boolean))]}]],'Cantantes guardados')),
+  newset:()=>dialog('Nuevo setlist',field('n','Nombre','','required'),f=>write([['set',`setlists/${api.newId()}`,{congregacionId:S.cid,creadoPor:S.user.uid,nombre:f.n,items:[]}]],'Setlist creado')),
+  addset:()=>{const s=songById(S.sel);if(!S.setlists.length){toast('Primero crea un setlist en la pestaña Setlists.',true);return}
+    dialog('Agregar a setlist',`<label>Setlist<select name="l">${opts(S.setlists.map(l=>[l.id,l.nombre]))}</select></label>`,
+    f=>{const l=S.setlists.find(x=>x.id===f.l);return setItems(l.id,[...(l.items||[]),{songId:s.id,titulo:s.t,cantante:S.singer,tono:keyOf(s)}])})},
+  move:(v,el)=>{const items=[...S.setlists.find(x=>x.id===v).items],i=+el.dataset.i;[items[i-1],items[i]]=[items[i],items[i-1]];setItems(v,items)},
+  rm:(v,el)=>setItems(v,S.setlists.find(x=>x.id===v).items.filter((_,i)=>i!==+el.dataset.i)),
+  del:v=>{if(confirm('¿Eliminar definitivamente?'))write([['del',v]],'Eliminado')},
+  theme:v=>{const t=S.tematicas.find(x=>x.id===v), old=t?.canciones||[], idOf=x=>typeof x==='string'?x:x?.songId||x?.id;
+    dialog(t?'Editar temática':'Nueva temática',field('n','Nombre',t?.nombre,'required')+
+     `<div class="stack" style="max-height:40vh;overflow:auto">${songs().map(s=>`<label class="row"><input type="checkbox" name="c" value="${esc(s.id)}" style="width:auto" ${old.some(x=>idOf(x)===s.id)?'checked':''}> ${esc(s.t)}</label>`).join('')}</div>`,
+     (f,fd)=>{const ids=fd.getAll('c'), keep=old.filter(x=>!songById(idOf(x))||ids.includes(idOf(x))), had=new Set(keep.map(idOf));
+       const d={nombre:f.n,canciones:[...keep,...ids.filter(i=>!had.has(i))]};
+       return write([t?['update',`tematicas/${t.id}`,d]:['set',`tematicas/${api.newId()}`,{...d,congregacionId:S.cid,creadoPor:S.user.uid}]],'Temática guardada')})},
+  week:(v,el)=>{const w=S.orden?.semanas||[], i=el.dataset.i===undefined?w.length:+el.dataset.i;
+    dialog('Servicio',ROSTER.map(([k,l])=>field(k,l,w[i]?.[k],k==='dia'?'required':'')).join(''),f=>{const n=[...w];n[i]={...w[i],...f};return saveWeeks(n)})},
+  rmweek:(v,el)=>{if(confirm('¿Quitar este servicio?'))saveWeeks(S.orden.semanas.filter((_,i)=>i!==+el.dataset.i))},
+  toggle:async k=>{const val=!S.cong[k];
+    if(k==='requiereCodigo'&&val&&!await api.get(`codigosCongregacion/${S.cid}`))return toast('Primero guarda un PIN.',true);
+    write([['update',`congregaciones/${S.cid}`,{[k]:val}],logAdmin(k,String(val))],'Configuración guardada')},
+  block:v=>{const m=S.members.find(x=>x.uid===v), perm={...m.perm,uid:v,congregacionId:S.cid,rol:m.perm?.rol||'visitante',bloqueado:!m.perm?.bloqueado};
+    write([['set',`permisos/${v}__${S.cid}`,perm],logAdmin('bloqueo',`${v}: ${perm.bloqueado}`)]).then(ok=>{if(ok){m.perm=perm;renderPanel()}})}
+};
+
+const F={
+  auth:f=>run(()=>S.signup?api.signup(f.nombre,f.email,f.pass):api.login(f.email,f.pass),S.signup?'Cuenta creada. Revisa tu correo para verificarla.':''),
+  dlg:async(f,fd)=>{if(await onSave(f,fd))$('#dlg').close()},
+  join:async f=>{const u=S.user,id=`${u.uid}__${f.cid}`;
+    try{const c=await api.get(`congregaciones/${f.cid}`), ops=[];
+      if(c.requiereCodigo&&!isAdmin()) ops.push(['set',`validaciones/${id}`,{uid:u.uid,congregacionId:f.cid,codigoIngresado:f.pin.trim()}]);
+      ops.push(['merge',`miembros/${id}`,{uid:u.uid,congregacionId:f.cid,nombre:u.displayName||u.email||'',email:u.email||'',ultimoAcceso:api.now()}]);
+      await api.batch(ops); await loadCongs(f.cid);
+    }catch(e){e?.code==='permission-denied'?toast('PIN incorrecto o acceso no permitido.',true):fail(e)}},
+  newcong:async f=>{const id=api.newId(),u=S.user;
+    if(await write([['set',`congregaciones/${id}`,{nombre:f.nombre,requiereCodigo:false,soloLecturaGlobal:false,bloquearSetlists:false}]],'Congregación creada'))
+      if(await write([['merge',`miembros/${u.uid}__${id}`,{uid:u.uid,congregacionId:id,nombre:u.displayName||'',email:u.email||''}]])) loadCongs(id)},
+  pin:async(f,fd,form)=>{if(await write([['set',`codigosCongregacion/${S.cid}`,{codigo:f.pin.trim()}],logAdmin('pin','PIN actualizado')],'PIN guardado'))form.reset()},
+  aviso:async(f,fd,form)=>{const now=Date.now();
+    if(await write([['set',`avisosTemporales/${S.cid}`,{congregacionId:S.cid,mensaje:f.msg.trim(),autorUid:S.user.uid,autorNombre:S.user.displayName||'Líder',creadoEn:now,venceEn:now+60000}]],'Aviso enviado'))form.reset()}
+};
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el)A[el.dataset.a](el.dataset.v,el)});
+document.addEventListener('submit',e=>{const form=e.target;if(!form.dataset.f)return;e.preventDefault();const fd=new FormData(form);F[form.dataset.f](Object.fromEntries(fd),fd,form)});
+let typing;
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;S.q=e.target.value;clearTimeout(typing);typing=setTimeout(()=>{limit=80;renderList()},150)});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='book'||t.id==='key'){S[t.id]=t.value;limit=80;renderList()}
+  else if(t.id==='cong') selectCong(t.value);
+  else if(t.id==='singer'){S.singer=t.value;renderList();renderDetail()}
+  else if(t.id==='tone'){const s=songById(S.sel), tonos={...s.tonos};
+    if(t.value) tonos[S.singer]=t.value; else delete tonos[S.singer];
+    const d={tonosCantantes:Array.isArray(s.raw.tonosCantantes)?Object.entries(tonos).map(([cantante,tono])=>({cantante,tono})):tonos,actualizadoEn:api.now()};
+    if(S.singer==='General'&&t.value) d.tonoOriginal=t.value;
+    write([['update',`${s.col}/${s.id}`,d]],'Tono guardado')}
+  else if(t.id==='json'&&t.files[0]){importJson(t.files[0]);t.value=''}
+  else if(t.dataset.role){const m=S.members.find(x=>x.uid===t.dataset.role), perm={uid:m.uid,congregacionId:S.cid,rol:t.value,bloqueado:!!m.perm?.bloqueado,permisosConfigurados:false};
+    if(await write([['set',`permisos/${m.uid}__${S.cid}`,perm],logAdmin('rol',`${m.uid}: ${t.value}`)],'Rol actualizado')) m.perm=perm;
+    else renderPanel()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('#stage').hidden) closeStage();
+  if(!$('#stage').hidden&&stageQ.length>1){if(e.key==='ArrowRight'&&stageI<stageQ.length-1){stageI++;paintStage()}if(e.key==='ArrowLeft'&&stageI){stageI--;paintStage()}}
+});
+
+/* ───── Carga y tiempo real ───── */
+function stop(){subs.forEach(u=>u());subs=[];clearTimeout(avisoTimer)}
+/* Agrupa cambios; no redibuja mientras alguien escribe en el panel */
+let pending, later;
+function refresh(){
+  if(pending) return;
+  pending=requestAnimationFrame(()=>{pending=0;
+    const a=document.activeElement;
+    if(a?.matches('#panel input, #panel textarea')&&a.value){ if(a.id==='q'){renderList();renderDetail()} else if(!later){later=true;a.addEventListener('blur',()=>{later=false;setTimeout(refresh,200)},{once:true})} return}
+    renderPanel()});
+}
+async function loadCongs(prefer){
+  const u=S.user, all=await api.list('congregaciones');
+  const mine=isAdmin()?all:(await Promise.all(all.map(async c=>await api.get(`miembros/${u.uid}__${c.id}`)?c:null))).filter(Boolean);
+  if(S.user?.uid!==u.uid) return;
+  S.congs=mine; S.ready=true;
+  selectCong(mine.find(c=>c.id===prefer)?.id||mine[0]?.id||null);
+}
+function selectCong(cid){
+  stop(); Object.assign(S,{cid,cong:{},perm:null,canciones:[],corario:[],setlists:[],tematicas:[],orden:null,config:null,aviso:null,members:null,sel:null,singer:'General',book:'',key:'',q:'',index:null});
+  render(); if(!cid) return;
+  const uid=S.user.uid; let data=[], blocked;
+  const err=e=>console.warn(e);
+  const list=(col,key)=>api.watchList(col,cid,v=>{S[key]=v;S.index=null;refresh()},err);
+  const doc=(path,key,after=refresh)=>api.watchDoc(path,v=>{S[key]=v;after()},err);
+  const openData=()=>data=[list('canciones','canciones'),list('corarioCanciones','corario'),list('setlists','setlists'),list('tematicas','tematicas'),
+    doc(`ordenServicios/${cid}`,'orden'),doc(`corarioConfiguracion/${cid}`,'config'),doc(`avisosTemporales/${cid}`,'aviso',renderAviso)];
+  const closeData=()=>{data.forEach(u=>u());data=[]};
+  subs.push(()=>closeData(),
+    api.watchDoc(`congregaciones/${cid}`,v=>{S.cong=v||{};refresh()},err),
+    api.watchDoc(`permisos/${uid}__${cid}`,v=>{const before=role();S.perm=v;
+      const b=!!v?.bloqueado&&!isAdmin();
+      if(b!==blocked){blocked=b;closeData();if(b)Object.assign(S,{canciones:[],corario:[],setlists:[],tematicas:[],index:null,aviso:null});else openData()}
+      if(before!==role()) render(); else refresh()},err));
+}
+
+S=fresh();
+try{
+  api=DEMO?demoBackend():await firebaseBackend();
+  api.onUser(u=>{stop();closeStage();if($('#dlg').open)$('#dlg').close();S=fresh();S.user=u;render();if(u)loadCongs().catch(fail)});
+}catch(e){console.error(e);$('#app').innerHTML='<p class="center">No se pudo conectar con Firebase. Revisa tu conexión y la configuración.</p>'}
+</script>
+</body>
+</html>
