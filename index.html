@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TonoList Pro — Repertorio, Armonía y Dirección en Vivo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: { 950: '#070708', 900: '#0B0B0C', 850: '#101012', 800: '#151518', 750: '#1C1C21', 700: '#25252B' },
+            champagne: { 50: '#FBF7EE', 100: '#F5EBD4', 200: '#E8CFA0', 300: '#D4AF6A', 400: '#C49A4F', 500: '#A67E38', 600: '#7D5E29' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; --bg-base: #0B0B0C; --surface-line: rgba(255,255,255,0.08); }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg-base); }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -15%, rgba(212,175,106,0.12), transparent 70%),
+        radial-gradient(ellipse 45% 35% at 95% 10%, rgba(232,207,160,0.05), transparent 60%),
+        var(--bg-base);
+      background-attachment: fixed;
+      color: #F4F1EA;
+      letter-spacing: -0.01em;
+    }
+    .editorial-surface {
+      background: linear-gradient(180deg, rgba(22,22,26,0.92) 0%, rgba(12,12,15,0.96) 100%);
+      border: 1px solid var(--surface-line);
+      box-shadow: 0 24px 60px -24px rgba(0,0,0,0.82), inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(18px);
+    }
+    .editorial-input {
+      background: rgba(10,10,13,0.92);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #F4F1EA;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .editorial-input:focus {
+      outline: none !important;
+      border-color: rgba(212,175,106,0.7) !important;
+      box-shadow: 0 0 0 3px rgba(212,175,106,0.14);
+    }
+    .btn-champagne {
+      background: linear-gradient(135deg, #EAD3A8 0%, #D4AF6A 55%, #C49A4F 100%);
+      color: #120E07;
+      font-weight: 700;
+      border: 1px solid rgba(255,248,232,0.45);
+      transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+    }
+    .btn-champagne:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .underline-tab {
+      position: relative; padding: 0.75rem 0.25rem; font-size: 0.875rem; font-weight: 500;
+      color: #9A958C; transition: color 0.18s ease; white-space: nowrap;
+    }
+    .underline-tab.is-active { color: #FBF7EE; font-weight: 600; }
+    .underline-tab.is-active::after {
+      content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+      background: linear-gradient(90deg, #D4AF6A, #E8CFA0); border-radius: 999px;
+    }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-up { animation: fadeSlideUp 0.22s cubic-bezier(0.16,1,0.3,1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+  <div id="toast-container" class="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-96 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- AUTH SCREEN -->
+  <div id="auth-screen" class="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-obsidian-900">
+    <div class="hidden lg:flex lg:col-span-7 flex-col justify-between p-14 border-r border-white/[0.06] bg-[radial-gradient(circle_at_30%_30%,rgba(212,175,106,0.16),transparent_60%)]">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full border border-champagne-300/45 bg-champagne-300/10 flex items-center justify-center text-champagne-200 font-serif text-xl">♪</div>
+        <span class="font-serif text-2xl text-white">TonoList <span class="text-champagne-300 italic">Pro</span></span>
+      </div>
+      <div class="max-w-xl space-y-4">
+        <p class="text-[11px] font-mono uppercase tracking-[0.26em] text-champagne-200">Repertorio unificado en tiempo real</p>
+        <h1 class="font-serif text-6xl text-white leading-[1.03]">Letras completas, <span class="italic text-champagne-200">tonos exactos</span> y temáticas sin límites.</h1>
+        <p class="text-sm text-zinc-400">Importa JSON, crea canciones con letra completa, organiza por tono y dirige cada servicio desde móvil o PC.</p>
+      </div>
+    </div>
+    <div class="lg:col-span-5 flex items-center justify-center p-6 sm:p-12">
+      <div class="w-full max-w-md space-y-6">
+        <div class="flex items-center gap-6 border-b border-white/10">
+          <button id="tab-login" type="button" class="pb-3 text-sm font-semibold text-champagne-200 border-b-2 border-champagne-300">Iniciar sesión</button>
+          <button id="tab-register" type="button" class="pb-3 text-sm font-medium text-zinc-500 hover:text-zinc-200">Crear cuenta</button>
+        </div>
+        <form id="auth-form" class="space-y-4">
+          <div id="name-field-container" class="hidden">
+            <label class="block text-[11px] uppercase tracking-[0.14em] text-zinc-400 mb-1">Nombre</label>
+            <input id="auth-name" type="text" placeholder="Ej. Dainer" class="w-full px-4 py-3 editorial-input rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[0.14em] text-zinc-400 mb-1">Correo electrónico</label>
+            <input id="auth-email" type="email" required class="w-full px-4 py-3 editorial-input rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-[0.14em] text-zinc-400 mb-1">Contraseña</label>
+            <input id="auth-password" type="password" required minlength="6" class="w-full px-4 py-3 editorial-input rounded-xl text-sm" />
+          </div>
+          <p id="auth-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl p-3"></p>
+          <button id="auth-submit-btn" type="submit" class="w-full py-3.5 btn-champagne text-sm rounded-xl">Ingresar a TonoList</button>
+        </form>
+        <div class="space-y-2.5 pt-2">
+          <button id="btn-google" type="button" class="w-full py-3 bg-obsidian-800 hover:bg-obsidian-750 text-zinc-100 text-xs sm:text-sm rounded-xl border border-white/10 transition">Continuar con Google</button>
+          <button id="btn-guest" type="button" class="w-full py-2.5 text-zinc-400 hover:text-champagne-100 text-xs rounded-xl border border-white/[0.08] transition">Acceso rápido como invitado</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CONGREGACIÓN -->
+  <div id="cong-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-md editorial-surface rounded-3xl p-6 space-y-5 animate-fade-up">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-[0.22em] text-champagne-300">Espacio</span>
+          <h2 class="text-3xl font-serif text-white">Tu congregación</h2>
+        </div>
+        <span id="admin-badge" class="hidden px-2.5 py-1 text-[10px] font-mono bg-champagne-300/15 text-champagne-200 border border-champagne-300/35 rounded-full">Admin</span>
+      </div>
+      <div class="flex gap-2">
+        <select id="cong-select" class="flex-1 px-3.5 py-2.5 editorial-input rounded-xl text-sm"></select>
+        <button id="btn-delete-cong" type="button" class="hidden px-3 py-2.5 bg-rose-500/15 text-rose-300 border border-rose-500/30 rounded-xl text-xs font-semibold">Borrar</button>
+      </div>
+      <div id="pin-field-box" class="hidden space-y-2">
+        <input id="input-cong-pin" type="password" placeholder="Código PIN" class="w-full px-3.5 py-2.5 editorial-input rounded-xl text-sm font-mono" />
+      </div>
+      <button id="btn-confirm-cong" type="button" class="w-full py-3 btn-champagne text-sm rounded-xl">Entrar</button>
+      <form id="new-cong-form" class="hidden border-t border-white/10 pt-4 flex gap-2">
+        <input id="input-new-cong" type="text" required placeholder="Nueva congregación" class="flex-1 px-3 py-2 editorial-input rounded-xl text-sm" />
+        <input id="input-new-cong-pin" type="text" placeholder="PIN" class="w-24 px-3 py-2 editorial-input rounded-xl text-sm font-mono" />
+        <button type="submit" class="px-4 py-2 bg-obsidian-800 text-champagne-200 border border-champagne-300/30 rounded-xl text-xs font-semibold">+ Crear</button>
+      </form>
+      <p id="cong-error" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl p-3"></p>
+    </div>
+  </div>
+
+  <!-- APP SCREEN -->
+  <div id="app-screen" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-obsidian-900/90 backdrop-blur-xl border-b border-white/[0.08]">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="font-serif text-2xl text-white shrink-0">TonoList <span class="text-champagne-300 italic text-xl">Pro</span></span>
+          <button id="btn-change-cong" type="button" class="px-3 py-1.5 text-xs bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 rounded-full truncate max-w-[210px] transition">
+            <span id="active-cong-label">Sin congregación</span> ▾
+          </button>
+          <span id="sync-status" class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-mono text-emerald-400 uppercase tracking-widest">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En vivo
+          </span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="user-display-name" class="hidden sm:inline text-xs text-zinc-300"></span>
+          <button id="btn-logout" type="button" class="px-3.5 py-1.5 text-xs border border-white/10 hover:border-rose-400/40 hover:text-rose-300 rounded-full transition">Salir</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <nav class="flex items-center gap-7 border-b border-white/[0.08] overflow-x-auto">
+        <button id="nav-tab-repertorio" type="button" class="underline-tab is-active">Repertorio y Letras <span id="repertorio-count-badge" class="ml-1 text-[10px] font-mono text-champagne-200">0</span></button>
+        <button id="nav-tab-themes" type="button" class="underline-tab">Temáticas <span id="themes-count-badge" class="ml-1 text-[10px] font-mono text-champagne-200">0</span></button>
+        <button id="nav-tab-setlist" type="button" class="underline-tab">Setlists <span id="setlist-count-badge" class="ml-1 text-[10px] font-mono text-champagne-200">0</span></button>
+        <button id="nav-tab-admin" type="button" class="hidden underline-tab text-champagne-200">Panel Admin</button>
+      </nav>
+
+      <!-- SECCIÓN ÚNICA: REPERTORIO (JSON + NUEVAS CON LETRA COMPLETA) -->
+      <section id="view-repertorio" class="space-y-4">
+        <div class="editorial-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+            <input id="searchInput" type="text" placeholder="Buscar por título, letra, libro, cantante o tono (/)..." class="flex-1 min-w-[220px] px-4 py-2.5 editorial-input rounded-xl text-sm" />
+            <select id="bookFilter" class="px-3 py-2.5 editorial-input rounded-xl text-xs">
+              <option value="ALL">Todos los libros</option>
+            </select>
+            <select id="toneFilter" class="px-3 py-2.5 editorial-input rounded-xl text-xs font-mono text-champagne-200">
+              <option value="ALL">Todos los tonos</option>
+            </select>
+            <select id="sortOrder" class="px-3 py-2.5 editorial-input rounded-xl text-xs">
+              <option value="tone-asc">Organizar por Tono (A → Z)</option>
+              <option value="alpha-asc">Alfabético (A → Z)</option>
+              <option value="alpha-desc">Alfabético (Z → A)</option>
+              <option value="num-asc">Numérico (1 → 999)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btnOpenCreateSong" type="button" class="px-4 py-2.5 btn-champagne text-xs rounded-xl">+ Nueva canción (letra)</button>
+            <label class="cursor-pointer px-3.5 py-2.5 bg-obsidian-800 hover:bg-obsidian-750 border border-white/10 rounded-xl text-xs font-medium">
+              Cargar JSON
+              <input id="inputUploadBooks" type="file" multiple accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 min-h-[68vh]">
+          <aside class="lg:col-span-4 editorial-surface rounded-2xl p-3 space-y-1.5 max-h-[75vh] overflow-y-auto" id="songList"></aside>
+          <article class="lg:col-span-8 editorial-surface rounded-2xl p-6 space-y-6" id="songView">
+            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="songBookBadge" class="px-2.5 py-0.5 text-[10px] font-mono uppercase rounded-full bg-champagne-300/15 text-champagne-200 border border-champagne-300/30">Libro</span>
+                  <span id="songSourceBadge" class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-white/5 text-zinc-300">JSON</span>
+                </div>
+                <h2 id="songTitle" class="font-serif text-4xl text-white mt-1">Selecciona una canción</h2>
+                <p id="songAuthor" class="text-xs text-zinc-400"></p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="originalKeySelect" class="px-3 py-2 editorial-input rounded-xl text-xs font-mono font-bold text-champagne-200"></select>
+                <button id="btnAddActiveToSetlist" type="button" class="px-3.5 py-2 bg-champagne-300/15 hover:bg-champagne-300/25 text-champagne-100 border border-champagne-300/35 rounded-xl text-xs font-semibold">+ Setlist</button>
+              </div>
+            </div>
+            <div id="lyricsContainer" class="space-y-6 leading-relaxed text-zinc-100" style="font-size:20px;"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TEMÁTICAS (UNIFICADA: JSON + LETRA COMPLETA) -->
+      <section id="view-themes" class="hidden space-y-5">
+        <div class="editorial-surface rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-3xl text-white">Temáticas y Ocasiones</h2>
+            <p class="text-xs text-zinc-400">Añade cualquier canción del JSON o creada con letra completa.</p>
+          </div>
+          <button id="btn-open-new-theme" type="button" class="px-5 py-2.5 btn-champagne text-xs rounded-xl">+ Nueva temática</button>
+        </div>
+        <div id="themes-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- SETLISTS -->
+      <section id="view-setlist" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 editorial-surface rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <input id="full-setlist-name" type="text" placeholder="Nombre del setlist..." class="flex-1 px-4 py-2.5 editorial-input rounded-xl text-sm" />
+            <button id="btn-save-setlist-full" type="button" class="px-5 py-2.5 btn-champagne text-xs rounded-xl">Guardar</button>
+          </div>
+          <div id="full-setlist-items" class="space-y-2"></div>
+        </div>
+        <div id="saved-setlists-list" class="lg:col-span-5 space-y-3"></div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="view-admin" class="hidden editorial-surface rounded-2xl p-6 space-y-3">
+        <h2 class="font-serif text-3xl text-white">Panel Admin</h2>
+        <div id="admin-members-list" class="space-y-2"></div>
+      </section>
+    </main>
+
+    <!-- FOOTER OBLIGATORIO -->
+    <footer class="border-t border-white/[0.08] bg-obsidian-950/90 py-5 px-4 text-center">
+      <p class="text-xs font-mono tracking-wide text-zinc-400">
+        Desarrollado por: <span class="text-champagne-200 font-semibold">Dainer Agualimpia</span>
+      </p>
+    </footer>
+  </div>
+
+  <!-- MODAL CREAR CANCIÓN CON LETRA COMPLETA -->
+  <div id="create-song-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-xl editorial-surface rounded-3xl p-6 space-y-4 max-h-[92vh] overflow-y-auto animate-fade-up">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h2 class="font-serif text-3xl text-white">Nueva canción (letra completa)</h2>
+        <button id="btnCloseCreateSong" type="button" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form id="create-song-form" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="newSongTitle" type="text" required placeholder="Título de la canción *" class="px-3.5 py-2.5 editorial-input rounded-xl text-sm" />
+          <input id="newSongBook" type="text" required value="Repertorio Nuevo" placeholder="Libro / Colección *" class="px-3.5 py-2.5 editorial-input rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="newSongAuthor" type="text" placeholder="Autor (opcional)" class="px-3.5 py-2.5 editorial-input rounded-xl text-sm" />
+          <select id="newSongKey" required class="px-3.5 py-2.5 editorial-input rounded-xl text-sm font-mono text-champagne-200"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Letra completa * (usa líneas en blanco o [Coro])</label>
+          <textarea id="newSongLyrics" rows="9" required placeholder="Estrofa 1...&#10;&#10;[Coro]&#10;Letra del coro..." class="w-full px-3.5 py-2.5 editorial-input rounded-xl text-sm leading-relaxed"></textarea>
+        </div>
+        <p id="createSongError" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl p-3"></p>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="btnCancelCreateSong" class="px-4 py-2 text-xs text-zinc-400 hover:text-white">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 btn-champagne text-xs rounded-xl">Guardar canción</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE DE TEMÁTICA -->
+  <div id="theme-detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl editorial-surface rounded-3xl p-6 space-y-4 max-h-[90vh] flex flex-col animate-fade-up">
+      <div class="flex items-start justify-between border-b border-white/10 pb-3">
+        <h3 id="detail-theme-title" class="font-serif text-3xl text-white">Temática</h3>
+        <button id="btn-close-theme-detail" type="button" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <form id="theme-add-song-form" class="flex flex-col sm:flex-row gap-2">
+        <select id="select-theme-any-song" required class="flex-1 px-3.5 py-2.5 editorial-input rounded-xl text-sm"></select>
+        <input id="input-theme-song-note" type="text" placeholder="Nota / tono opc." class="sm:w-40 px-3.5 py-2.5 editorial-input rounded-xl text-xs font-mono" />
+        <button type="submit" class="px-4 py-2.5 btn-champagne text-xs rounded-xl">Añadir</button>
+      </form>
+      <div id="detail-theme-songs-list" class="flex-1 overflow-y-auto space-y-2"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, query, where, orderBy, serverTimestamp, setDoc, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCXonsaftG2xbUJnWn50iZ1X04aEe_LioY",
+      authDomain: "tonolist-99ef9.firebaseapp.com",
+      projectId: "tonolist-99ef9",
+      storageBucket: "tonolist-99ef9.firebasestorage.app",
+      messagingSenderId: "823790702885",
+      appId: "1:823790702885:web:2738f03759e0b3e16dcacc"
+    };
+    const ADMIN_EMAILS = ["dainerade@gmail.com"];
+    const ADMIN_UIDS = ["WB6ErrEAozYfybssFxGOApg9aEh2"];
+    const MUSICAL_KEYS = ["C","C#","Db","D","D#","Eb","E","F","F#","Gb","G","G#","Ab","A","A#","Bb","B","Cm","C#m","Dm","Ebm","Em","Fm","F#m","Gm","G#m","Am","Bbm","Bm"];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null, activeCongregation = null, congregationsList = [];
+    let corarioSongs = [], customSongs = [], unifiedSongs = [], allThemes = [], savedSetlists = [];
+    let activeSongKey = null, activeThemeId = null;
+    let activeSetlist = { id: null, nombre: "", items: [] };
+    let unsubs = [];
+
+    const norm = (s = "") => s.toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+    const esc = (s = "") => s.toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    const isAdmin = (u) => Boolean(u && (ADMIN_UIDS.includes(u.uid) || ADMIN_EMAILS.includes((u.email || "").toLowerCase())));
+
+    function toast(msg, type = "info") {
+      const c = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const cls = type === "error" ? "border-rose-500/40 text-rose-200" : "border-champagne-300/40 text-champagne-100";
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl bg-obsidian-850/95 border ${cls} text-xs font-medium shadow-2xl animate-fade-up`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function parseLyricsToSections(rawLyrics) {
+      const blocks = rawLyrics.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+      return blocks.map((block, i) => {
+        const lines = block.split("\n").map(l => l.trim()).filter(Boolean);
+        const tagMatch = lines[0]?.match(/^\[(.+?)\]$/);
+        if (tagMatch) return { type: tagMatch[1], lines: lines.slice(1) };
+        return { type: `Estrofa ${i + 1}`, lines };
+      });
+    }
+
+    function fillKeySelects() {
+      const opts = MUSICAL_KEYS.map(k => `<option value="${k}">${k}</option>`).join("");
+      document.getElementById("originalKeySelect").innerHTML = `<option value="">Tono</option>` + opts;
+      document.getElementById("newSongKey").innerHTML = opts;
+      document.getElementById("toneFilter").innerHTML = `<option value="ALL">Todos los tonos</option>` + opts;
+    }
+    fillKeySelects();
+
+    function rebuildUnifiedSongs() {
+      const fromJson = corarioSongs.map(s => ({ ...s, source: "JSON" }));
+      const fromCustom = customSongs.map(s => ({
+        uniqueKey: `custom::${s.id}`,
+        id: s.id,
+        book: s.libro || "Repertorio Nuevo",
+        title: s.cancion || "Sin título",
+        author: s.autor || "Autor desconocido",
+        key: s.tonoOriginal || "",
+        sections: Array.isArray(s.secciones) ? s.secciones : parseLyricsToSections(s.letra || ""),
+        source: "Letra"
+      }));
+      unifiedSongs = [...fromCustom, ...fromJson];
+      document.getElementById("repertorio-count-badge").textContent = unifiedSongs.length;
+      renderBookFilter();
+      renderRepertorio();
+      renderThemeSongSelector();
+    }
+
+    function renderBookFilter() {
+      const books = [...new Set(unifiedSongs.map(s => s.book))].sort((a,b) => a.localeCompare(b, "es"));
+      const sel = document.getElementById("bookFilter");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">Todos los libros (${unifiedSongs.length})</option>` + books.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join("");
+      if (books.includes(prev)) sel.value = prev;
+    }
+
+    function renderRepertorio() {
+      const q = norm(document.getElementById("searchInput").value);
+      const book = document.getElementById("bookFilter").value;
+      const tone = document.getElementById("toneFilter").value;
+      const sort = document.getElementById("sortOrder").value;
+
+      const list = unifiedSongs.filter(s => {
+        if (book !== "ALL" && s.book !== book) return false;
+        if (tone !== "ALL" && (s.key || "") !== tone) return false;
+        if (!q) return true;
+        return norm(s.title).includes(q) || norm(s.book).includes(q) || norm(s.author).includes(q) || norm(s.key).includes(q) ||
+          (s.sections || []).some(sec => (sec.lines || []).some(l => norm(l).includes(q)));
+      });
+
+      list.sort((a, b) => {
+        if (sort === "tone-asc") return (a.key || "ZZZ").localeCompare(b.key || "ZZZ", "es") || a.title.localeCompare(b.title, "es");
+        if (sort === "alpha-desc") return b.title.localeCompare(a.title, "es");
+        if (sort === "num-asc") return (parseInt(a.title, 10) || 9999) - (parseInt(b.title, 10) || 9999);
+        return a.title.localeCompare(b.title, "es");
+      });
+
+      const container = document.getElementById("songList");
+      container.innerHTML = list.map(s => `
+        <button data-key="${esc(s.uniqueKey)}" class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${s.uniqueKey === activeSongKey ? 'bg-champagne-300/15 border-champagne-300/45 text-white' : 'border-transparent hover:bg-white/[0.04] text-zinc-300'}">
+          <div class="min-w-0">
+            <p class="text-sm font-medium truncate">${esc(s.title)}</p>
+            <p class="text-[11px] text-zinc-500 truncate">${esc(s.book)} · ${s.source}</p>
+          </div>
+          <span class="px-2 py-0.5 text-[11px] font-mono rounded bg-obsidian-950 border border-white/10 text-champagne-200 shrink-0">${esc(s.key || "—")}</span>
+        </button>
+      `).join("") || `<p class="text-xs text-zinc-500 text-center py-8">Sin resultados.</p>`;
+
+      container.querySelectorAll("button[data-key]").forEach(btn => {
+        btn.onclick = () => { activeSongKey = btn.dataset.key; renderRepertorio(); renderActiveSong(); };
+      });
+
+      if (!activeSongKey && list[0]) { activeSongKey = list[0].uniqueKey; renderActiveSong(); }
+    }
+
+    function renderActiveSong() {
+      const song = unifiedSongs.find(s => s.uniqueKey === activeSongKey);
+      if (!song) return;
+      document.getElementById("songBookBadge").textContent = song.book;
+      document.getElementById("songSourceBadge").textContent = song.source;
+      document.getElementById("songTitle").textContent = song.title;
+      document.getElementById("songAuthor").textContent = song.author;
+      document.getElementById("originalKeySelect").value = song.key || "";
+      document.getElementById("lyricsContainer").innerHTML = (song.sections || []).map(sec => `
+        <div class="pl-4 border-l-2 border-champagne-300/40">
+          <span class="text-[10px] font-mono uppercase tracking-widest text-champagne-200">${esc(sec.type || "Estrofa")}</span>
+          <div class="mt-1 space-y-1">${(sec.lines || []).map(l => `<p>${esc(l)}</p>`).join("")}</div>
+        </div>
+      `).join("") || `<p class="text-zinc-500 text-sm">Sin letra.</p>`;
+    }
+
+    function renderThemeSongSelector() {
+      const sel = document.getElementById("select-theme-any-song");
+      sel.innerHTML = `<option value="">Selecciona canción (JSON o letra)...</option>` +
+        unifiedSongs.map(s => `<option value="${esc(s.uniqueKey)}">[${s.source}] ${esc(s.title)} (${esc(s.key || "Sin tono")})</option>`).join("");
+    }
+
+    function renderThemes() {
+      document.getElementById("themes-count-badge").textContent = allThemes.length;
+      document.getElementById("themes-grid").innerHTML = allThemes.map(t => `
+        <article data-theme="${esc(t.id)}" class="editorial-surface rounded-2xl p-5 cursor-pointer hover:border-champagne-300/40 transition">
+          <h3 class="font-serif text-2xl text-white">${esc(t.nombre)}</h3>
+          <p class="text-xs text-zinc-400 mt-1">${(t.canciones || []).length} canciones</p>
+        </article>
+      `).join("");
+      document.querySelectorAll("#themes-grid [data-theme]").forEach(el => {
+        el.onclick = () => openThemeDetail(el.dataset.theme);
+      });
+    }
+
+    function openThemeDetail(id) {
+      activeThemeId = id;
+      const t = allThemes.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById("detail-theme-title").textContent = t.nombre;
+      renderThemeSongSelector();
+      document.getElementById("detail-theme-songs-list").innerHTML = (t.canciones || []).map((c, i) => `
+        <div class="flex items-center justify-between bg-obsidian-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs">
+          <span>${i + 1}. <strong>${esc(c.titulo)}</strong> <span class="text-zinc-500">(${esc(c.origen || "Repertorio")})</span></span>
+          <span class="font-mono text-champagne-200">${esc(c.nota || "")}</span>
+        </div>
+      `).join("");
+      document.getElementById("theme-detail-modal").classList.remove("hidden");
+    }
+
+    document.getElementById("theme-add-song-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const t = allThemes.find(x => x.id === activeThemeId);
+      const song = unifiedSongs.find(s => s.uniqueKey === document.getElementById("select-theme-any-song").value);
+      if (!t || !song) return;
+      const note = document.getElementById("input-theme-song-note").value.trim() || song.key || "";
+      const nextSongs = [...(t.canciones || []), { titulo: song.title, nota: note, origen: song.source }];
+      await updateDoc(doc(db, "tematicas", t.id), { canciones: nextSongs, actualizadoEn: serverTimestamp() });
+      document.getElementById("input-theme-song-note").value = "";
+      toast(`"${song.title}" añadida a ${t.nombre}`);
+    };
+
+    document.getElementById("create-song-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const cancion = document.getElementById("newSongTitle").value.trim();
+      const libro = document.getElementById("newSongBook").value.trim() || "Repertorio Nuevo";
+      const autor = document.getElementById("newSongAuthor").value.trim() || "Autor desconocido";
+      const tonoOriginal = document.getElementById("newSongKey").value;
+      const letra = document.getElementById("newSongLyrics").value.trim();
+      if (letra.length < 10) {
+        const err = document.getElementById("createSongError");
+        err.textContent = "Debes escribir la letra completa de la canción.";
+        err.classList.remove("hidden");
+        return;
+      }
+      await addDoc(collection(db, "canciones"), {
+        cancion, libro, autor, tonoOriginal, letra,
+        secciones: parseLyricsToSections(letra),
+        congregacionId: activeCongregation.id,
+        creadoPor: currentUser.uid,
+        creadoEn: serverTimestamp()
+      });
+      document.getElementById("create-song-modal").classList.add("hidden");
+      e.target.reset();
+      toast(`"${cancion}" guardada con letra completa`);
+    };
+
+    document.getElementById("btnOpenCreateSong").onclick = () => document.getElementById("create-song-modal").classList.remove("hidden");
+    document.getElementById("btnCloseCreateSong").onclick = () => document.getElementById("create-song-modal").classList.add("hidden");
+    document.getElementById("btnCancelCreateSong").onclick = () => document.getElementById("create-song-modal").classList.add("hidden");
+    document.getElementById("btn-close-theme-detail").onclick = () => document.getElementById("theme-detail-modal").classList.add("hidden");
+
+    ["searchInput","bookFilter","toneFilter","sortOrder"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderRepertorio);
+      document.getElementById(id).addEventListener("change", renderRepertorio);
+    });
+
+    const tabs = [
+      ["nav-tab-repertorio", "view-repertorio"],
+      ["nav-tab-themes", "view-themes"],
+      ["nav-tab-setlist", "view-setlist"],
+      ["nav-tab-admin", "view-admin"]
+    ];
+    tabs.forEach(([btnId, viewId]) => {
+      document.getElementById(btnId).onclick = () => {
+        tabs.forEach(([b, v]) => {
+          document.getElementById(b).classList.toggle("is-active", b === btnId);
+          document.getElementById(v).classList.toggle("hidden", v !== viewId);
+        });
+      };
+    });
+
+    document.getElementById("btnAddActiveToSetlist").onclick = () => {
+      const s = unifiedSongs.find(x => x.uniqueKey === activeSongKey);
+      if (!s) return;
+      activeSetlist.items.push({ cancion: s.title, tono: s.key || "", libro: s.book });
+      document.getElementById("setlist-count-badge").textContent = activeSetlist.items.length;
+      document.getElementById("full-setlist-items").innerHTML = activeSetlist.items.map((it, i) => `
+        <div class="px-3.5 py-2.5 rounded-xl bg-obsidian-950 border border-white/10 text-xs flex justify-between">
+          <span>${i+1}. ${esc(it.cancion)}</span><span class="font-mono text-champagne-200">${esc(it.tono)}</span>
+        </div>
+      `).join("");
+      toast(`"${s.title}" añadida al setlist`);
+    };
+
+    document.getElementById("btn-save-setlist-full").onclick = async () => {
+      if (!activeCongregation || !activeSetlist.items.length) return;
+      const nombre = document.getElementById("full-setlist-name").value.trim() || "Setlist del Servicio";
+      await addDoc(collection(db, "setlists"), { nombre, items: activeSetlist.items, congregacionId: activeCongregation.id, creadoPor: currentUser.uid, creadoEn: serverTimestamp() });
+      toast("Setlist guardado");
+    };
+
+    document.getElementById("inputUploadBooks").onchange = async (e) => {
+      if (!activeCongregation) return;
+      const batch = writeBatch(db);
+      for (const file of e.target.files) {
+        const parsed = JSON.parse(await file.text());
+        for (const song of (parsed.songs || [])) {
+          const id = `${activeCongregation.id}_${norm(parsed.book).replace(/\W+/g,"-")}_${song.id || norm(song.title).replace(/\W+/g,"-")}`;
+          batch.set(doc(db, "corarioCanciones", id), {
+            congregacionId: activeCongregation.id, libro: parsed.book || "JSON", songId: String(song.id || ""),
+            titulo: song.title || "Sin título", autor: song.author || "", tonoOriginal: song.key || "",
+            secciones: song.sections || [], creadoPor: currentUser.uid, actualizadoEn: serverTimestamp()
+          }, { merge: true });
+        }
+      }
+      await batch.commit();
+      toast("Archivos JSON importados");
+    };
+
+    function subscribeCongregacion(cong) {
+      unsubs.forEach(u => u()); unsubs = [];
+      activeCongregation = cong;
+      document.getElementById("active-cong-label").textContent = cong.nombre;
+      document.getElementById("cong-modal").classList.add("hidden");
+      unsubs.push(onSnapshot(query(collection(db, "corarioCanciones"), where("congregacionId", "==", cong.id)), s => {
+        corarioSongs = s.docs.map(d => {
+          const x = d.data();
+          return { uniqueKey: `json::${d.id}`, id: x.songId, book: x.libro, title: x.titulo, author: x.autor, key: x.tonoOriginal, sections: x.secciones || [] };
+        });
+        rebuildUnifiedSongs();
+      }));
+      unsubs.push(onSnapshot(query(collection(db, "canciones"), where("congregacionId", "==", cong.id)), s => {
+        customSongs = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        rebuildUnifiedSongs();
+      }));
+      unsubs.push(onSnapshot(query(collection(db, "tematicas"), where("congregacionId", "==", cong.id)), s => {
+        allThemes = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderThemes();
+      }));
+      unsubs.push(onSnapshot(query(collection(db, "setlists"), where("congregacionId", "==", cong.id)), s => {
+        savedSetlists = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById("saved-setlists-list").innerHTML = savedSetlists.map(sl => `
+          <div class="editorial-surface rounded-2xl p-4"><h4 class="font-semibold text-sm text-white">${esc(sl.nombre)}</h4><p class="text-xs text-zinc-400">${(sl.items||[]).length} canciones</p></div>
+        `).join("");
+      }));
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (!user) {
+        document.getElementById("auth-screen").classList.remove("hidden");
+        document.getElementById("app-screen").classList.add("hidden");
+        return;
+      }
+      document.getElementById("auth-screen").classList.add("hidden");
+      document.getElementById("app-screen").classList.remove("hidden");
+      document.getElementById("user-display-name").textContent = user.displayName || user.email || "Invitado";
+      const admin = isAdmin(user);
+      document.getElementById("admin-badge").classList.toggle("hidden", !admin);
+      document.getElementById("new-cong-form").classList.toggle("hidden", !admin);
+      document.getElementById("nav-tab-admin").classList.toggle("hidden", !admin);
+
+      onSnapshot(query(collection(db, "congregaciones"), orderBy("nombre", "asc")), snap => {
+        congregationsList = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        document.getElementById("cong-select").innerHTML = congregationsList.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join("");
+        const saved = localStorage.getItem(`tonolist_cong_${user.uid}`);
+        const found = congregationsList.find(c => c.id === saved) || congregationsList[0];
+        if (!activeCongregation && found) {
+          if (admin) subscribeCongregacion(found);
+          else document.getElementById("cong-modal").classList.remove("hidden");
+        }
+      });
+    });
+
+    document.getElementById("btn-confirm-cong").onclick = async () => {
+      const c = congregationsList.find(x => x.id === document.getElementById("cong-select").value);
+      if (!c) return;
+      if (!isAdmin(currentUser)) {
+        const memId = `${currentUser.uid}__${c.id}`;
+        const memRef = doc(db, "miembros", memId);
+        if (!(await getDoc(memRef)).exists()) {
+          const pin = document.getElementById("input-cong-pin").value.trim();
+          const batch = writeBatch(db);
+          if (c.requiereCodigo) batch.set(doc(db, "validaciones", memId), { uid: currentUser.uid, congregacionId: c.id, codigoIngresado: pin, creadoEn: serverTimestamp() });
+          batch.set(memRef, { uid: currentUser.uid, nombre: currentUser.displayName || "Cantante", email: currentUser.email || "Invitado", congregacionId: c.id, creadoEn: serverTimestamp(), ultimoAcceso: serverTimestamp() });
+          await batch.commit();
+        }
+      }
+      localStorage.setItem(`tonolist_cong_${currentUser.uid}`, c.id);
+      subscribeCongregacion(c);
+    };
+
+    document.getElementById("btn-change-cong").onclick = () => document.getElementById("cong-modal").classList.remove("hidden");
+    document.getElementById("btn-logout").onclick = () => { unsubs.forEach(u => u()); activeCongregation = null; signOut(auth); };
+    document.getElementById("btn-google").onclick = () => signInWithPopup(auth, new GoogleAuthProvider());
+    document.getElementById("btn-guest").onclick = () => signInAnonymously(auth);
+    document.getElementById("auth-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const pass = document.getElementById("auth-password").value;
+      const reg = !document.getElementById("name-field-container").classList.contains("hidden");
+      if (reg) {
+        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+        await updateProfile(cred.user, { displayName: document.getElementById("auth-name").value.trim() });
+      } else await signInWithEmailAndPassword(auth, email, pass);
+    };
+    document.getElementById("tab-register").onclick = () => document.getElementById("name-field-container").classList.remove("hidden");
+    document.getElementById("tab-login").onclick = () => document.getElementById("name-field-container").classList.add("hidden");
+    document.getElementById("new-cong-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById("input-new-cong").value.trim();
+      const pin = document.getElementById("input-new-cong-pin").value.trim();
+      const ref = await addDoc(collection(db, "congregaciones"), { nombre, requiereCodigo: Boolean(pin), soloLecturaGlobal: false, bloquearSetlists: false, creadoPor: currentUser.uid, creadoEn: serverTimestamp() });
+      await setDoc(doc(db, "codigosCongregacion", ref.id), { codigo: pin, actualizadoEn: serverTimestamp(), actualizadoPor: currentUser.uid });
+      document.getElementById("input-new-cong").value = "";
+      document.getElementById("input-new-cong-pin").value = "";
+      subscribeCongregacion({ id: ref.id, nombre, requiereCodigo: Boolean(pin) });
+    };
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement.tagName !== "INPUT" && document.activeElement.tagName !== "TEXTAREA") {
+        e.preventDefault(); document.getElementById("searchInput").focus();
+      }
+    });
+  </script>
+</body>
+</html>
